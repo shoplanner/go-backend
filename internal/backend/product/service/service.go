@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/samber/do"
+
 	"go-backend/internal/backend/product"
 	"go-backend/pkg/date"
 	"go-backend/pkg/id"
@@ -19,6 +21,12 @@ type repo interface {
 		id.ID[product.Product],
 		func(product.Product) (product.Product, error),
 	) (product.Product, error)
+}
+
+func Register(i *do.Injector) {
+	do.ProvideNamed[*Service](i, "product.service", func(i *do.Injector) (*Service, error) {
+		return NewService(do.MustInvokeNamed[repo](i, "product.repo")), nil
+	})
 }
 
 type Service struct {

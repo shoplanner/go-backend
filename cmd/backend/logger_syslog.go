@@ -18,7 +18,7 @@ import (
 // crashing the process.
 func newLogWriter() io.Writer {
 	if os.Getenv("LOG_NO_SYSLOG") != "" {
-		return os.Stderr
+		return os.Stdout
 	}
 
 	writer, err := syslog.New(syslog.LOG_DEBUG, os.Args[0])

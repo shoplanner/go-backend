@@ -10,7 +10,7 @@ necessarily installed on PATH — the plain `go` equivalents are listed alongsid
 ```bash
 task generate        # swag init (-g cmd/backend/main.go) + go generate ./...
 task build           # runs generate, then builds bin/backend and bin/shoplannerctl
-task run             # builds and runs: bin/backend --config config/backend.yml
+task run             # prepares .dev database/signing key, builds and runs the backend
 task test            # go test ./... -race
 task test:update     # regenerates internal/backend/functest/testdata (see Regression suite)
 task lint            # golangci-lint run

@@ -30,11 +30,9 @@ tasks:
       - "**/*.go"
     generates:
       - bin/backend
-      - bin/shoplannerctl
     deps: [generate]
     cmds:
       - go build -ldflags="-w -s" -o bin/backend ./cmd/backend
-      - go build -ldflags="-w -s" -o bin/shoplannerctl ./cmd/shoplannerctl
 
   test:
     cmds:
@@ -60,9 +58,25 @@ tasks:
       - swag fmt
       - go fmt ./...
 
+  dev:setup:
+    desc: "prepare local development database and JWT signing key"
+    sources:
+      - packaging/deb/generate-key.sh
+    generates:
+      - .dev/shoplanner.db
+      - .dev/auth_key.pem
+    cmds:
+      - mkdir -p .dev
+      - touch .dev/shoplanner.db
+      - AUTH_PRIVATE_KEY=.dev/auth_key.pem sh packaging/deb/generate-key.sh
+
   run:
     desc: "run backend service"
-    deps: [build]
+    deps: [build, dev:setup]
+    env:
+      DB_PATH: .dev/shoplanner.db
+      AUTH_PRIVATE_KEY: .dev/auth_key.pem
+      LOG_NO_SYSLOG: "1"
     cmds:
       - bin/backend --config config/backend.yml
 

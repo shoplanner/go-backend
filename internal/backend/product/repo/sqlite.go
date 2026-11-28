@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
+	"github.com/samber/do"
 	"github.com/samber/lo"
 	"github.com/samber/mo"
 
@@ -35,6 +36,14 @@ type LoadOptions struct {
 type Repo struct {
 	queries *sqlgen.Queries
 	db      *sql.DB
+}
+
+func Register(i *do.Injector) {
+	do.ProvideNamed(i, "product.repo", func(i *do.Injector) (*Repo, error) {
+		return NewRepo(
+			do.MustInvokeNamed[context.Context](i, "app.context"),
+			do.MustInvokeNamed[*sql.DB](i, "db"))
+	})
 }
 
 func NewRepo(ctx context.Context, db *sql.DB) (*Repo, error) {

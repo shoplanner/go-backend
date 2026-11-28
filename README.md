@@ -25,6 +25,10 @@ task run
 `task build` runs `task generate` first. The generated files are committed, so a plain
 `go build ./...` (or the Docker image) works without Python and without the code generators.
 
+`task run` prepares `.dev/` automatically: it creates the SQLite database and generates a PKCS#8
+P-256 signing key with OpenSSL on the first run. Both are reused on subsequent runs; delete `.dev/`
+to reset the local development state.
+
 Other targets: `task lint` (golangci-lint), `task fmt` (`swag fmt` + `go fmt ./...`),
 `task export` (writes the Docker image to `shoplanner.tar`).
 

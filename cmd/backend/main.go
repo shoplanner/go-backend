@@ -17,6 +17,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
+	"github.com/samber/do"
+
 	authAPI "go-backend/internal/backend/auth/api"
 	"go-backend/internal/backend/auth/provider"
 	authService "go-backend/internal/backend/auth/service"
@@ -50,8 +52,20 @@ import (
 
 //nolint:funlen,gocognit // yes, main is stronk, as it should be
 func main() {
-	parentLogger := zerolog.New(newLogWriter()).With().Timestamp().Caller().Logger()
+	parentLogger := zerolog.New(newLogWriter()).With().Timestamp().Logger()
 	zerolog.SetGlobalLevel(zerolog.InfoLevel)
+
+	injector := do.NewWithOpts(&do.InjectorOpts{
+		HookAfterRegistration: func(injector *do.Injector, serviceName string) {
+			parentLogger.Info().Str("service_name", serviceName).Msg("registered")
+		},
+		HookAfterShutdown: func(injector *do.Injector, serviceName string) {
+			parentLogger.Info().Str("service_name", serviceName).Msg("shutdown")
+		},
+		Logf: func(format string, args ...any) {
+			parentLogger.Info().Msgf(format, args...)
+		},
+	})
 
 	configPath := flag.String("config", "/etc/backend.yaml", "path to config file")
 
@@ -105,6 +119,9 @@ func main() {
 	}
 	defer db.Close()
 
+	do.ProvideNamedValue(injector, "app.context", ctx)
+	do.ProvideNamedValue(injector, "db", db)
+
 	sqlAdapter := bd.NewDB(db, parentLogger)
 
 	userDB, err := userRepo.NewRepo(ctx, sqlAdapter)
@@ -115,10 +132,9 @@ func main() {
 	if err != nil {
 		parentLogger.Fatal().Err(err).Msg("can't initialize shop map storage")
 	}
-	productRepo, err := productRepo.NewRepo(ctx, db)
-	if err != nil {
-		parentLogger.Fatal().Err(err).Msg("can't initialize product storage")
-	}
+
+	productRepo.Register(injector)
+
 	favoritesRepo, err := favoritesRepo.NewRepo(ctx, db)
 	if err != nil {
 		parentLogger.Fatal().Err(err).Msg("initializing favorites repo")
@@ -140,7 +156,7 @@ func main() {
 		},
 	)
 	shopMapService := shopMapService.NewService(parentLogger, userService, shopMapRepo)
-	productService := productService.NewService(productRepo)
+	productService.Register(injector)
 	favoriteService := favoritesService.NewService(favoritesRepo, userService)
 	listService := listService.NewService(listRepo, parentLogger)
 
@@ -156,7 +172,7 @@ func main() {
 
 	apiGroup.Use(jwtMiddleware.Middleware())
 
-	productAPI.RegisterREST(apiGroup, productService)
+	productAPI.RegisterREST(apiGroup, do.MustInvokeNamed[*productService.Service](injector, "product.service"))
 	shopMapAPI.RegisterREST(apiGroup, shopMapService, parentLogger)
 	favoritesAPI.RegisterREST(apiGroup, favoriteService, parentLogger.With().Logger())
 	listAPI.RegisterREST(apiGroup, listService, parentLogger)
