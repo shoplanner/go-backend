@@ -185,5 +185,6 @@ func (s *Service) getNewTokens(ctx context.Context, userModel user.User, deviceI
 	if err != nil {
 		return auth.AccessToken{}, auth.RefreshToken{}, id.ID[user.User]{}, fmt.Errorf("can't encode token: %w", err)
 	}
+
 	return accessToken, refreshToken, userModel.ID, nil
 }

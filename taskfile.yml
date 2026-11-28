@@ -24,6 +24,7 @@ tasks:
     cmds:
       - go tool github.com/swaggo/swag/cmd/swag init -g cmd/backend/main.go
       - go generate ./...
+
   build:
     sources:
       - "**/*.go"
@@ -34,36 +35,44 @@ tasks:
     cmds:
       - go build -ldflags="-w -s" -o bin/backend ./cmd/backend
       - go build -ldflags="-w -s" -o bin/shoplannerctl ./cmd/shoplannerctl
+
   test:
     cmds:
       - go test ./... -race
+
   test:update:
     cmds:
       - go test ./internal/backend/functest/ -update
+
   why:
     desc: shows what makes a task re-run — glob matches and changed sources
     cmds:
       - python tools/task_why.py {{.CLI_ARGS}}
+
   lint:
     desc: "run linters"
     cmds:
       - golangci-lint run
+
   fmt:
     desc: "format the code"
     cmds:
       - swag fmt
       - go fmt ./...
+
   run:
     desc: "run backend service"
     deps: [build]
     cmds:
       - bin/backend --config config/backend.yml
+
   export:
     desc: "export docker image"
     deps:
       - build
     cmds:
       - docker buildx build -o type=docker,dest=- -t shoplanner-backend:latest . > shoplanner.tar
+
   package:deb:
     deps:
       - build
