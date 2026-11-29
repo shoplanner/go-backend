@@ -53,9 +53,9 @@ unreadable to the service. `purge` deletes `/var/lib/shoplanner`, taking the dat
 Code generators are Go tools declared in `go.mod` (`tool` directives) and invoked through Python shims in `tools/`,
 so `python3` is also required for `task generate`:
 
-- `tools/goenum.py` — runs `go-enum` on files carrying `//go:generate python $GOENUM`. Triggered by `// ENUM(...)`
-  comments above an integer type (see `internal/backend/list/model.go`). Output: `*.enum.gen.go` — generated,
-  never edit.
+- `tools/goenum.py` — runs `go-enum` on files carrying `//go:generate python $GOENUM` when the source or helper is
+  newer than the output (or the output is missing). Triggered by `// ENUM(...)` comments above an integer type (see
+  `internal/backend/list/model.go`). Output: `*.enum.gen.go` — generated, never edit.
 - `tools/openapi3conv` — Go program (`go run ./tools/openapi3conv -in docs/swagger.json -out
   cmd/shoplannerctl/openapi3.gen.json`), run by `task generate` right after swag: Swagger 2 → OpenAPI 3 for the
   shoplannerctl CLI. See the shoplannerctl section.
@@ -64,10 +64,12 @@ so `python3` is also required for `task generate`:
   and diffs source hashes against a snapshot in `.task/why/` to name the files that changed (`-n` inspects
   without updating the snapshot). A `generates` glob matching **nothing** makes Task rerun the target on every
   invocation regardless of checksums — that is what it flags first.
-- `tools/sqlc_helper.py` — copies `config/sqlc.yaml` into the repo package, runs `sqlc generate`, deletes the copy.
-  Triggered by `//go:generate python $SQLC_HELPER` in every repo package; each has `schema.sql` + `query.sql` and
-  gets its own `sqlgen/`. The sqlc engine is `sqlite`, which has no `:copyfrom` — bulk inserts are plain `:exec`
-  queries in a loop inside a transaction (see `shopmap/repo/sqlite.go`).
+- `tools/sqlc_helper.py` — when any input (`schema.sql`, `query.sql`, the shared config or helper) is newer than its
+  `sqlgen/*.go` outputs, copies `config/sqlc.yaml` into the repo package, runs `sqlc generate`, deletes the copy.
+  Missing outputs also trigger generation; up-to-date packages are skipped. Triggered by
+  `//go:generate python $SQLC_HELPER` in every repo package; each gets its own `sqlgen/`. The sqlc engine is `sqlite`,
+  which has no `:copyfrom` — bulk inserts are plain `:exec` queries in a loop inside a transaction (see
+  `shopmap/repo/sqlite.go`).
 
   Two sqlc limitations shape the code. It generates **nothing** for a `CREATE INDEX` statement, so every unique
   index is additionally spelled out as a `createIndexQuery` const next to the repo and executed with a raw

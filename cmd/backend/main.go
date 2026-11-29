@@ -55,20 +55,24 @@ func main() {
 	parentLogger := zerolog.New(newLogWriter()).With().Timestamp().Logger()
 	zerolog.SetGlobalLevel(zerolog.InfoLevel)
 
-	injector := do.NewWithOpts(&do.InjectorOpts{
+	injector := do.NewWithOpts(&do.InjectorOpts{ //nolint
 		HookAfterRegistration: []func(injector *do.Scope, serviceName string){
-			func(injector *do.Scope, serviceName string) {
+			func(_ *do.Scope, serviceName string) {
 				parentLogger.Info().Str("service_name", serviceName).Msg("registered")
 			},
 		},
 		HookAfterShutdown: []func(injector *do.Scope, serviceName string, err error){
-			func(injector *do.Scope, serviceName string, err error) {
+			func(_ *do.Scope, serviceName string, err error) {
 				parentLogger.Info().Str("service_name", serviceName).Err(err).Msg("shutdown")
 			},
 		},
 		Logf: func(format string, args ...any) {
 			parentLogger.Info().Msgf(format, args...)
 		},
+		HookBeforeRegistration: []func(scope *do.Scope, serviceName string){},
+		HookBeforeInvocation:   []func(scope *do.Scope, serviceName string){},
+		HookAfterInvocation:    []func(scope *do.Scope, serviceName string, err error){},
+		HookBeforeShutdown:     []func(scope *do.Scope, serviceName string){},
 	})
 
 	configPath := flag.String("config", "/etc/backend.yaml", "path to config file")
@@ -123,8 +127,8 @@ func main() {
 	}
 	defer db.Close()
 
-	do.ProvideNamedValue(injector, "app.context", ctx)
-	do.ProvideNamedValue(injector, "db", db)
+	do.ProvideValue(injector, ctx)
+	do.ProvideValue(injector, db)
 
 	sqlAdapter := bd.NewDB(db, parentLogger)
 
@@ -176,7 +180,7 @@ func main() {
 
 	apiGroup.Use(jwtMiddleware.Middleware())
 
-	productAPI.RegisterREST(apiGroup, do.MustInvokeNamed[*productService.Service](injector, "product.service"))
+	productAPI.RegisterREST(apiGroup, do.MustInvoke[*productService.Service](injector))
 	shopMapAPI.RegisterREST(apiGroup, shopMapService, parentLogger)
 	favoritesAPI.RegisterREST(apiGroup, favoriteService, parentLogger.With().Logger())
 	listAPI.RegisterREST(apiGroup, listService, parentLogger)

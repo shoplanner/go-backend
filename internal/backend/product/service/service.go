@@ -12,7 +12,7 @@ import (
 	"go-backend/pkg/id"
 )
 
-type repo interface {
+type Repo interface {
 	GetByListID(context.Context, []id.ID[product.Product]) ([]product.Product, error)
 	GetByID(context.Context, id.ID[product.Product]) (product.Product, error)
 	Create(context.Context, product.Product) error
@@ -23,18 +23,18 @@ type repo interface {
 	) (product.Product, error)
 }
 
-func Register(i do.Injector) {
-	do.ProvideNamed[*Service](i, "product.service", func(i do.Injector) (*Service, error) {
-		return NewService(do.MustInvokeAs[repo](i)), nil
-	})
-}
-
 type Service struct {
-	repo repo
+	repo Repo
 	lock sync.RWMutex
 }
 
-func NewService(repo repo) *Service {
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Service, error) {
+		return NewService(do.MustInvokeAs[Repo](i)), nil
+	})
+}
+
+func NewService(repo Repo) *Service {
 	return &Service{
 		repo: repo,
 		lock: sync.RWMutex{},

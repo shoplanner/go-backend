@@ -14,6 +14,7 @@ import (
 
 	"go-backend/internal/backend/product"
 	"go-backend/internal/backend/product/repo/sqlgen"
+	"go-backend/internal/backend/product/service"
 	"go-backend/pkg/date"
 	"go-backend/pkg/god"
 	"go-backend/pkg/id"
@@ -39,10 +40,11 @@ type Repo struct {
 }
 
 func Register(i do.Injector) {
-	do.ProvideNamed(i, "product.repo", func(i do.Injector) (*Repo, error) {
+	do.Provide(i, func(i do.Injector) (service.Repo, error) {
 		return NewRepo(
-			do.MustInvokeNamed[context.Context](i, "app.context"),
-			do.MustInvokeNamed[*sql.DB](i, "db"))
+			do.MustInvoke[context.Context](i),
+			do.MustInvoke[*sql.DB](i),
+		)
 	})
 }
 

@@ -16,6 +16,10 @@ tasks:
       - "**/*.go"
       - exclude: "**/*.gen.go"
       - exclude: "**/sqlgen/*"
+      - internal/backend/**/repo/*.sql
+      - config/sqlc.yaml
+      - tools/goenum.py
+      - tools/sqlc_helper.py
     generates:
       - "**/*.gen.go"
       - "**/sqlgen/*"

@@ -57,11 +57,6 @@ const docTemplate = `{
         },
         "/auth/logout": {
             "post": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
                 "consumes": [
                     "application/json"
                 ],
@@ -80,7 +75,12 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/auth/refresh": {
@@ -122,11 +122,6 @@ const docTemplate = `{
         },
         "/favorite/id/{id}": {
             "get": {
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ],
                 "produces": [
                     "application/json"
                 ],
@@ -151,16 +146,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/favorite.List"
                         }
                     }
-                }
-            }
-        },
-        "/favorite/id/{id}/product": {
-            "post": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/favorite/id/{id}/product": {
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -197,14 +192,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/favorite.List"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "consumes": [
                     "application/json"
                 ],
@@ -241,16 +236,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/favorite.List"
                         }
                     }
-                }
-            }
-        },
-        "/favorite/user": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/favorite/user": {
+            "get": {
                 "produces": [
                     "application/json"
                 ],
@@ -269,16 +264,16 @@ const docTemplate = `{
                             }
                         }
                     }
-                }
-            }
-        },
-        "/lists": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/lists": {
+            "get": {
                 "produces": [
                     "application/json"
                 ],
@@ -297,14 +292,14 @@ const docTemplate = `{
                             }
                         }
                     }
-                }
-            },
-            "post": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -334,16 +329,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/list.ProductList"
                         }
                     }
-                }
-            }
-        },
-        "/lists/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/lists/{id}": {
+            "get": {
                 "produces": [
                     "application/json"
                 ],
@@ -368,14 +363,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/list.ProductList"
                         }
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "consumes": [
                     "application/json"
                 ],
@@ -412,14 +407,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/list.ProductList"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "tags": [
                     "ProductList"
                 ],
@@ -438,16 +433,16 @@ const docTemplate = `{
                     "200": {
                         "description": "OK"
                     }
-                }
-            }
-        },
-        "/lists/{id}/members": {
-            "post": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/lists/{id}/members": {
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -487,14 +482,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/list.ProductList"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "consumes": [
                     "application/json"
                 ],
@@ -534,16 +529,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/list.ProductList"
                         }
                     }
-                }
-            }
-        },
-        "/lists/{id}/products": {
-            "post": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/lists/{id}/products": {
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -583,14 +578,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/list.ProductList"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "consumes": [
                     "application/json"
                 ],
@@ -627,16 +622,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/list.ProductList"
                         }
                     }
-                }
-            }
-        },
-        "/lists/{id}/products/{product_id}": {
-            "patch": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/lists/{id}/products/{product_id}": {
+            "patch": {
                 "consumes": [
                     "application/json"
                 ],
@@ -677,16 +672,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/list.ProductState"
                         }
                     }
-                }
-            }
-        },
-        "/lists/{id}/reorder": {
-            "patch": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/lists/{id}/reorder": {
+            "patch": {
                 "consumes": [
                     "application/json"
                 ],
@@ -720,16 +715,16 @@ const docTemplate = `{
                     "200": {
                         "description": "OK"
                     }
-                }
-            }
-        },
-        "/lists/{id}/ws": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/lists/{id}/ws": {
+            "get": {
                 "description": "Upgrades the connection to a WebSocket and streams list.Event messages\nuntil the client disconnects. No message is expected from the client.",
                 "produces": [
                     "application/json"
@@ -752,16 +747,16 @@ const docTemplate = `{
                     "101": {
                         "description": "switching protocols"
                     }
-                }
-            }
-        },
-        "/product": {
-            "post": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/product": {
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -791,16 +786,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/product.Product"
                         }
                     }
-                }
-            }
-        },
-        "/product/id/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/product/id/{id}": {
+            "get": {
                 "consumes": [
                     "application/json"
                 ],
@@ -828,14 +823,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/product.Product"
                         }
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "consumes": [
                     "application/json"
                 ],
@@ -872,16 +867,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/product.Product"
                         }
                     }
-                }
-            }
-        },
-        "/product/list/{ids}": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/product/list/{ids}": {
+            "get": {
                 "consumes": [
                     "application/json"
                 ],
@@ -916,16 +911,16 @@ const docTemplate = `{
                             }
                         }
                     }
-                }
-            }
-        },
-        "/shopmap": {
-            "post": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/shopmap": {
+            "post": {
                 "consumes": [
                     "application/json"
                 ],
@@ -955,16 +950,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/shopmap.ShopMap"
                         }
                     }
-                }
-            }
-        },
-        "/shopmap/id/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/shopmap/id/{id}": {
+            "get": {
                 "produces": [
                     "application/json"
                 ],
@@ -988,14 +983,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/shopmap.ShopMap"
                         }
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "consumes": [
                     "application/json"
                 ],
@@ -1032,14 +1027,14 @@ const docTemplate = `{
                             "$ref": "#/definitions/shopmap.ShopMap"
                         }
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "produces": [
                     "application/json"
                 ],
@@ -1064,16 +1059,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/shopmap.ShopMap"
                         }
                     }
-                }
-            }
-        },
-        "/shopmap/id/{id}/join": {
-            "patch": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/shopmap/id/{id}/join": {
+            "patch": {
                 "consumes": [
                     "application/json"
                 ],
@@ -1101,16 +1096,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/shopmap.ShopMap"
                         }
                     }
-                }
-            }
-        },
-        "/shopmap/id/{id}/reorder": {
-            "patch": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/shopmap/id/{id}/reorder": {
+            "patch": {
                 "consumes": [
                     "application/json"
                 ],
@@ -1150,16 +1145,16 @@ const docTemplate = `{
                             "$ref": "#/definitions/shopmap.ShopMap"
                         }
                     }
-                }
-            }
-        },
-        "/shopmap/user": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/shopmap/user": {
+            "get": {
                 "produces": [
                     "application/json"
                 ],
@@ -1178,16 +1173,16 @@ const docTemplate = `{
                             }
                         }
                     }
-                }
-            }
-        },
-        "/user": {
-            "get": {
+                },
                 "security": [
                     {
                         "ApiKeyAuth": []
                     }
-                ],
+                ]
+            }
+        },
+        "/user": {
+            "get": {
                 "produces": [
                     "application/json"
                 ],
@@ -1206,7 +1201,12 @@ const docTemplate = `{
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/user/register": {
