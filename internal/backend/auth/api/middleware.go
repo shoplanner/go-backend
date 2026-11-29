@@ -2,21 +2,17 @@ package api
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
-	"github.com/rs/zerolog/log"
 
 	"go-backend/internal/backend/auth"
 	"go-backend/internal/backend/auth/service"
 	"go-backend/internal/backend/user"
 	"go-backend/pkg/api/rest/rerr"
 	"go-backend/pkg/id"
-	"go-backend/pkg/myerr"
 )
 
 const (
@@ -48,40 +44,23 @@ func (m *JWTMiddleware) Middleware() func(*gin.Context) {
 
 		rawToken, cut := strings.CutPrefix(header, "Bearer ")
 		if !cut {
-			m.HandleError(c, fmt.Errorf("%w: only 'Bearer tokens accepted", myerr.ErrInvalidArgument))
+			c.String(http.StatusUnauthorized, "only 'Bearer' tokens accepted")
 			c.Abort()
 			return
 		}
 
 		token, err := m.auth.IsAccessTokenValid(c, auth.EncodedAccessToken(rawToken))
-		switch {
-		case errors.Is(err, auth.ErrTokenExpired):
-			c.String(http.StatusGone, "access token expired")
-			c.Abort()
+		if err != nil {
+			// Expired, malformed and foreign-key tokens all mean "authenticate again": clients
+			// retry with fresh credentials only on 401.
 			m.log.Error().
-				Stringer("user_id", token.UserID).
-				Str("method", c.Request.Method).
-				Str("uri", c.Request.RequestURI).
-				Msg("access token expired")
-
-			return
-
-		case errors.Is(err, myerr.ErrForbidden):
-			c.String(http.StatusForbidden, err.Error())
-			m.log.Error().
-				Stringer("user_id", token.UserID).
 				Str("method", c.Request.Method).
 				Str("uri", c.Request.RequestURI).
 				Err(err).
-				Msg("access forbidden")
-
+				Msg("access token rejected")
+			c.String(http.StatusUnauthorized, "unauthorized")
 			c.Abort()
-			return
 
-		case err != nil:
-			log.Err(err).Str("user_id", token.ID.String()).Msg("login failed")
-			c.String(http.StatusForbidden, "forbidden")
-			c.Abort()
 			return
 		}
 

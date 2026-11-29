@@ -274,6 +274,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/api.TokenResponse'
+        "401":
+          description: invalid credentials
+          schema:
+            type: string
       summary: login with existing user
       tags:
       - Auth
@@ -285,6 +289,10 @@ paths:
       responses:
         "200":
           description: OK
+        "401":
+          description: access token expired or invalid
+          schema:
+            type: string
       security:
       - ApiKeyAuth: []
       summary: logout from session
@@ -307,6 +315,10 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/api.TokenResponse'
+        "401":
+          description: refresh token expired or invalid
+          schema:
+            type: string
       summary: refresh access token
       tags:
       - Auth
@@ -971,6 +983,10 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            items:
+              $ref: '#/definitions/user.User'
+            type: array
       security:
       - ApiKeyAuth: []
       summary: list all users

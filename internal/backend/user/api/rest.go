@@ -64,7 +64,7 @@ func (h *Handler) Register(c *gin.Context) {
 // @ID			user-get-all
 // @Tags		User
 // @Produce	json
-// @Success	200
+// @Success	200	{array}	user.User
 // @Router		/user [get]
 // @Security ApiKeyAuth
 func (h *Handler) GetAll(ctx *gin.Context) {

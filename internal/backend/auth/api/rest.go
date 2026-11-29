@@ -1,7 +1,6 @@
 package api
 
 import (
-	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -11,7 +10,6 @@ import (
 	"go-backend/internal/backend/auth/service"
 	"go-backend/internal/backend/user"
 	"go-backend/pkg/id"
-	"go-backend/pkg/myerr"
 )
 
 type TokenResponse struct {
@@ -48,6 +46,7 @@ func RegisterREST(r *gin.RouterGroup, authService *service.Service, middle *JWTM
 // @Produce	json
 // @Router		/auth/login [post]
 // @Success	200	{object}	TokenResponse
+// @Failure	401	{string}	string	"invalid credentials"
 func (h *Handler) Login(c *gin.Context) {
 	var opts auth.Credentials
 
@@ -57,12 +56,9 @@ func (h *Handler) Login(c *gin.Context) {
 	}
 
 	access, refresh, userID, err := h.service.Login(c, opts)
-	if errors.Is(err, auth.ErrTokenExpired) {
-		c.String(http.StatusGone, "access token expired")
-		return
-	} else if err != nil {
+	if err != nil {
 		log.Err(err).Str("login", string(opts.Login)).Msg("auth failed")
-		c.String(http.StatusForbidden, "auth error")
+		c.String(http.StatusUnauthorized, "auth error")
 		return
 	}
 
@@ -75,6 +71,7 @@ func (h *Handler) Login(c *gin.Context) {
 // @Router		/auth/logout [post]
 // @Accept		json
 // @Success	200
+// @Failure	401	{string}	string	"access token expired or invalid"
 // @Security	ApiKeyAuth
 func (h *Handler) Logout(c *gin.Context) {
 	err := h.service.Logout(c, GetUserID(c), GetDeviceID(c))
@@ -92,6 +89,7 @@ func (h *Handler) Logout(c *gin.Context) {
 // @Router		/auth/refresh [post]
 // @Accept		json
 // @Success	200	{object}	TokenResponse
+// @Failure	401	{string}	string	"refresh token expired or invalid"
 func (h *Handler) RefreshToken(c *gin.Context) {
 	var req RefreshRequest
 
@@ -101,19 +99,10 @@ func (h *Handler) RefreshToken(c *gin.Context) {
 	}
 
 	access, refresh, userID, err := h.service.Refresh(c, auth.EncodedRefreshToken(req.RefreshToken))
-	switch {
-	case errors.Is(err, auth.ErrTokenExpired):
-		c.String(http.StatusGone, "refresh token expired")
-		return
-
-	case errors.Is(err, myerr.ErrForbidden):
-		log.Err(err).Str("user_id", GetUserID(c).String()).Msg("refreshing token failed")
-		c.String(http.StatusForbidden, err.Error())
-		return
-
-	case err != nil:
-		log.Err(err).Str("user_id", GetUserID(c).String()).Msg("refreshing token failed")
-		c.String(http.StatusForbidden, "forbidden")
+	if err != nil {
+		// Expired, malformed, foreign-key or unknown-user refresh tokens all mean "log in again".
+		log.Err(err).Msg("refreshing token failed")
+		c.String(http.StatusUnauthorized, "unauthorized")
 		return
 	}
 

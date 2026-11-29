@@ -45,6 +45,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/api.TokenResponse"
                         }
+                    },
+                    "401": {
+                        "description": "invalid credentials",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 }
             }
@@ -67,6 +73,12 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK"
+                    },
+                    "401": {
+                        "description": "access token expired or invalid",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 }
             }
@@ -97,6 +109,12 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/api.TokenResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "refresh token expired or invalid",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 }
@@ -1159,7 +1177,13 @@ const docTemplate = `{
                 "operationId": "user-get-all",
                 "responses": {
                     "200": {
-                        "description": "OK"
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/user.User"
+                            }
+                        }
                     }
                 }
             }
