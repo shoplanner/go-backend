@@ -100,20 +100,26 @@ shoplannerctl logout            # forget the cached tokens for the server
   operation without any makes it fail), marks `product-list-events` (the WebSocket) `x-cli-ignore`, and gives
   public operations (`auth-login`, `auth-refresh`, `user-register`) no `security`. JSON bodies need
   `@Accept json` on the swag annotation, otherwise the spec has `*/*` media types and restish cannot build a body.
-- **Server URL.** `SHOPLANNER_URL`, default `http://localhost:3000/api/v1` (it includes `/api/v1`; the spec's
-  relative server `/api/v1` resolves against it, so the prefix appears exactly once). Used by restish, `watch` and
-  `logout` alike.
+- **Server URL.** `SHOPLANNER_URL` (or `--base-url` on `watch`/`logout`), default `http://localhost:3000/api/v1`.
+  `shoplannerctl.ResolveBaseURL` turns it into the API root: a URL with no path (`http://host:3000`) gets the
+  embedded spec's `servers[0].url` (`/api/v1`) appended, any other path is kept. restish, the auth handler,
+  `watch` and `logout` all get that API root, so `/api/v1` appears exactly once either way — restish resolves
+  the spec's relative server against it to the same path. `cmd/shoplannerctl/main_test.go` runs the built
+  binary against an `httptest` server with both forms.
 - **Config and cache.** If unset, `RSH_CONFIG_DIR` defaults to `<UserConfigDir>/shoplannerctl` and
   `RSH_CACHE_DIR` to `<UserCacheDir>/shoplannerctl` (`~/.config/shoplannerctl`, `~/.cache/shoplannerctl`), so it
-  never mixes with a personal restish install. Tokens live in restish's token cache under the key
-  `shoplannerctl|<base-url>`; the password is never stored.
+  never mixes with a personal restish install. Tokens live in restish's token cache (`<RSH_CONFIG_DIR>/tokens.cbor`)
+  under the key `shoplannerctl|<api root>`; the password is never stored, and the handler declares only `login`
+  as a profile parameter so restish's configure flow cannot ask for one and save it.
 - **Auth.** `internal/shoplannerctl/ctlauth` is a restish auth handler named `shoplanner`: it logs in on first
   use (prompting for login/password — restish prompts need a terminal: with piped stdin and no `/dev/tty` they fail
   with `unexpected EOF reading prompt`, so log in once interactively; only `watch` reads piped lines), refreshes with
   the refresh token, takes expiry from the JWT `exp` (30s skew), and on a 401 forces a refresh/login via restish's
-  `ForceCapable`. It is bound to the spec's `ApiKeyAuth` security requirement through the profile's
-  `Credentials`, **not** the profile's `Auth` — profile auth would apply to every operation without an explicit
-  `security: []` and make `user-register` prompt for a login.
+  `ForceCapable`. A refresh falls back to the login prompt only when the server answered it with a non-200
+  status; an unreachable server or a cancelled command is returned as an error. It is bound to the spec's
+  `ApiKeyAuth` security requirement through the profile's `Credentials`, **not** the profile's `Auth` — profile
+  auth would apply to every operation without an explicit `security: []` and make `user-register` prompt for a
+  login.
 - **Server status codes the client relies on.** Token failures in `JWTMiddleware` (expired, foreign, missing
   `Bearer `), a bad refresh token and bad login credentials answer `401`; the role middleware stays `403`.
   Tokens are still stateless, so the server's `Logout` is a no-op: `shoplannerctl logout` only drops the local cache.
@@ -223,8 +229,9 @@ Two committed artifact sets under `testdata/` are the actual contract:
 - `legacy/gorm_v1_dup_logins.sql` is the shape deployed files actually have, and is also frozen: `gorm_v1.sql`
   with that index line removed and two logins held by two accounts each. GORM's user model declared
   `Login string` with only a size tag, so `AutoMigrate` rebuilt `users` with **no uniqueness at all**, and
-  production accumulated duplicates. `dedup_test.go` covers what that costs — `user/repo.NewRepo` cannot create
-  the index and the server does not start — (the `shoplannerctl db dedup-logins` command that once resolved it has been removed).
+  production accumulated duplicates. `dedup_test.go` covers what that costs: `user/repo.NewRepo` cannot create
+  the index and the server does not start. The `shoplannerctl db dedup-logins` command that once resolved this
+  has been removed.
 
 `TestLegacyAndFreshDatabasesHaveTheSameShape` compares a legacy database against a fresh one column by column
 via `PRAGMA table_info`. `users` is the one accepted exception: GORM's `AutoMigrate` used to rebuild that table
