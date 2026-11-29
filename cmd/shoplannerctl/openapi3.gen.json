@@ -1,0 +1,1701 @@
+{
+  "components": {
+    "schemas": {
+      "api.ProductList": {
+        "properties": {
+          "product_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "api.ProductStateOptions": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "form_idx": {
+            "type": "integer"
+          },
+          "replacement": {
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "form_idx": {
+                "type": "integer"
+              },
+              "product_id": {
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "api.RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "api.TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "auth.Credentials": {
+        "properties": {
+          "device_id": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "favorite.Favorite": {
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/product.Product"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "favorite.List": {
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/favorite.Member"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/favorite.Favorite"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "type": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "favorite.Member": {
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "list.ListOptions": {
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "list.Member": {
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "list.MemberOptions": {
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "list.ProductList": {
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/list.Member"
+            },
+            "type": "array"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/list.ProductState"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "list.ProductState": {
+        "properties": {
+          "count": {
+            "nullable": true,
+            "type": "number"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "form_idx": {
+            "nullable": true,
+            "type": "number"
+          },
+          "product": {
+            "$ref": "#/components/schemas/product.Product"
+          },
+          "replacement": {
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "product.Options": {
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "forms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "product.Product": {
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "forms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "shopmap.Options": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "viewers_id": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "shopmap.ShopMap": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "owner_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "viewers_id": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "user.CreateOptions": {
+        "properties": {
+          "login": {
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 72,
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "type": "object"
+      },
+      "user.User": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "in": "header",
+        "name": "Auth",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "title": "ShoPlanner",
+    "version": "0.0.1"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "operationId": "auth-login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/auth.Credentials"
+              }
+            }
+          },
+          "description": "creds",
+          "required": true,
+          "x-originalParamName": "opts"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api.TokenResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "invalid credentials"
+          }
+        },
+        "summary": "login with existing user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "auth-logout",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "access token expired or invalid"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "logout from session",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "auth-refresh",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/api.RefreshRequest"
+              }
+            }
+          },
+          "description": "refresh token",
+          "required": true,
+          "x-originalParamName": "token"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/api.TokenResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "refresh token expired or invalid"
+          }
+        },
+        "summary": "refresh access token",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/favorite/id/{id}": {
+      "get": {
+        "operationId": "get-favorite-list-id",
+        "parameters": [
+          {
+            "description": "id of favorites list",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/favorite.List"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "get list of favorite products by id",
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/favorite/id/{id}/product": {
+      "delete": {
+        "operationId": "remove-favorite-products",
+        "parameters": [
+          {
+            "description": "id of favorites list",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/api.ProductList"
+              }
+            }
+          },
+          "description": "ids of new products",
+          "required": true,
+          "x-originalParamName": "products"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/favorite.List"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "remove some products from favorite list",
+        "tags": [
+          "Favorites"
+        ]
+      },
+      "post": {
+        "operationId": "add-favorite-products",
+        "parameters": [
+          {
+            "description": "id of favorites list",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/api.ProductList"
+              }
+            }
+          },
+          "description": "ids of new products",
+          "required": true,
+          "x-originalParamName": "products"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/favorite.List"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "add new products to list of favorties",
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/favorite/user": {
+      "get": {
+        "operationId": "get-user-favorites-lists",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/favorite.List"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "get all favorites lists, related to logged user",
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/lists": {
+      "get": {
+        "operationId": "product-list-get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/list.ProductList"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "get product lists by user id",
+        "tags": [
+          "ProductList"
+        ]
+      },
+      "post": {
+        "operationId": "product-list-create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/list.ListOptions"
+              }
+            }
+          },
+          "description": "options of new product list",
+          "required": true,
+          "x-originalParamName": "opts"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/list.ProductList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "creates new product list",
+        "tags": [
+          "ProductList"
+        ]
+      }
+    },
+    "/lists/{id}": {
+      "delete": {
+        "operationId": "product-list-delete-by-id",
+        "parameters": [
+          {
+            "description": "id of product list",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "delete product list by id",
+        "tags": [
+          "ProductList"
+        ]
+      },
+      "get": {
+        "operationId": "product-list-get-by-id",
+        "parameters": [
+          {
+            "description": "id of product list",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/list.ProductList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "get product list by list id",
+        "tags": [
+          "ProductList"
+        ]
+      },
+      "put": {
+        "operationId": "product-list-update-by-id",
+        "parameters": [
+          {
+            "description": "id of product list",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/list.ListOptions"
+              }
+            }
+          },
+          "description": "opts to update",
+          "required": true,
+          "x-originalParamName": "body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/list.ProductList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "update product list by id",
+        "tags": [
+          "ProductList"
+        ]
+      }
+    },
+    "/lists/{id}/members": {
+      "delete": {
+        "operationId": "product-list-delete-members",
+        "parameters": [
+          {
+            "description": "product list id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "description": "id of members to delete",
+          "required": true,
+          "x-originalParamName": "body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/list.ProductList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "delete members from product list",
+        "tags": [
+          "ProductList"
+        ]
+      },
+      "post": {
+        "operationId": "product-list-add-members",
+        "parameters": [
+          {
+            "description": "id of product list",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/list.MemberOptions"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "description": "users to add",
+          "required": true,
+          "x-originalParamName": "body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/list.ProductList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "add viewers to product list",
+        "tags": [
+          "ProductList"
+        ]
+      }
+    },
+    "/lists/{id}/products": {
+      "delete": {
+        "operationId": "product-list-delete-products",
+        "parameters": [
+          {
+            "description": "product list id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "description": "ids of deleting products",
+          "required": true,
+          "x-originalParamName": "body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/list.ProductList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "delete products from product list",
+        "tags": [
+          "ProductList"
+        ]
+      },
+      "post": {
+        "operationId": "product-list-add-products",
+        "parameters": [
+          {
+            "description": "product list id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/api.ProductStateOptions"
+                },
+                "type": "object"
+              }
+            }
+          },
+          "description": "new products",
+          "required": true,
+          "x-originalParamName": "body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/list.ProductList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "add new products to product list",
+        "tags": [
+          "ProductList"
+        ]
+      }
+    },
+    "/lists/{id}/products/{product_id}": {
+      "patch": {
+        "operationId": "product-list-update-state",
+        "parameters": [
+          {
+            "description": "product list id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "product state product id",
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/api.ProductStateOptions"
+              }
+            }
+          },
+          "description": "product state options",
+          "required": true,
+          "x-originalParamName": "body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/list.ProductState"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "update single product state in given product list",
+        "tags": [
+          "ProductList"
+        ]
+      }
+    },
+    "/lists/{id}/reorder": {
+      "patch": {
+        "operationId": "product-list-reorder-states",
+        "parameters": [
+          {
+            "description": "product list id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "description": "ids of products in new order",
+          "required": true,
+          "x-originalParamName": "body"
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "change order of products in product list",
+        "tags": [
+          "ProductList"
+        ]
+      }
+    },
+    "/lists/{id}/ws": {
+      "get": {
+        "description": "Upgrades the connection to a WebSocket and streams list.Event messages\nuntil the client disconnects. No message is expected from the client.",
+        "operationId": "product-list-events",
+        "parameters": [
+          {
+            "description": "id of product list",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "switching protocols"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "subscribe to changes of a product list",
+        "tags": [
+          "ProductList"
+        ],
+        "x-cli-ignore": true
+      }
+    },
+    "/product": {
+      "post": {
+        "operationId": "product-create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/product.Options"
+              }
+            }
+          },
+          "description": "product to create",
+          "required": true,
+          "x-originalParamName": "product"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/product.Product"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Creates new product",
+        "tags": [
+          "Product"
+        ]
+      }
+    },
+    "/product/id/{id}": {
+      "get": {
+        "operationId": "product-get",
+        "parameters": [
+          {
+            "description": "product id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/product.Product"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get product info",
+        "tags": [
+          "Product"
+        ]
+      },
+      "put": {
+        "operationId": "product-update",
+        "parameters": [
+          {
+            "description": "product id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/product.Options"
+              }
+            }
+          },
+          "description": "product to update",
+          "required": true,
+          "x-originalParamName": "product"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/product.Product"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Update existing new product",
+        "tags": [
+          "Product"
+        ]
+      }
+    },
+    "/product/list/{ids}": {
+      "get": {
+        "operationId": "product-get-list",
+        "parameters": [
+          {
+            "description": "product id",
+            "in": "path",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/product.Product"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get products info",
+        "tags": [
+          "Product"
+        ]
+      }
+    },
+    "/shopmap": {
+      "post": {
+        "operationId": "shopmap-create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/shopmap.Options"
+              }
+            }
+          },
+          "description": "shop map to create",
+          "required": true,
+          "x-originalParamName": "config"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/shopmap.ShopMap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Creates new shop map",
+        "tags": [
+          "ShopMap"
+        ]
+      }
+    },
+    "/shopmap/id/{id}": {
+      "delete": {
+        "operationId": "shopmap-delete",
+        "parameters": [
+          {
+            "description": "id of shop map",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/shopmap.ShopMap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Deletes shop map",
+        "tags": [
+          "ShopMap"
+        ]
+      },
+      "get": {
+        "operationId": "shopmap-get-id",
+        "parameters": [
+          {
+            "description": "id of shop map",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/shopmap.ShopMap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get existing shop map by it's ID",
+        "tags": [
+          "ShopMap"
+        ]
+      },
+      "put": {
+        "operationId": "shopmap-update",
+        "parameters": [
+          {
+            "description": "id of shop map",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/shopmap.Options"
+              }
+            }
+          },
+          "description": "new configuration",
+          "required": true,
+          "x-originalParamName": "config"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/shopmap.ShopMap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "fully updates shop map",
+        "tags": [
+          "ShopMap"
+        ]
+      }
+    },
+    "/shopmap/id/{id}/join": {
+      "patch": {
+        "operationId": "shopmap-join",
+        "parameters": [
+          {
+            "description": "id of shop map",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/shopmap.ShopMap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "adds current user to viewers of given shop map",
+        "tags": [
+          "ShopMap"
+        ]
+      }
+    },
+    "/shopmap/id/{id}/reorder": {
+      "patch": {
+        "operationId": "shopmap-reorder",
+        "parameters": [
+          {
+            "description": "id of shop map",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "description": "new order of categories",
+          "required": true,
+          "x-originalParamName": "categories"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/shopmap.ShopMap"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "only reorder categories in given shop map",
+        "tags": [
+          "ShopMap"
+        ]
+      }
+    },
+    "/shopmap/user": {
+      "get": {
+        "operationId": "shopmap-get-current-user",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/shopmap.ShopMap"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get shop maps of current logged user",
+        "tags": [
+          "ShopMap"
+        ]
+      }
+    },
+    "/user": {
+      "get": {
+        "operationId": "user-get-all",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/user.User"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "list all users",
+        "tags": [
+          "User"
+        ]
+      }
+    },
+    "/user/register": {
+      "post": {
+        "operationId": "user-register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/user.CreateOptions"
+              }
+            }
+          },
+          "description": "data for creating new user",
+          "required": true,
+          "x-originalParamName": "opts"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user.User"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "creates new user",
+        "tags": [
+          "User"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ]
+}

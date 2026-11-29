@@ -21,8 +21,10 @@ tasks:
       - "**/sqlgen/*"
       - docs/swagger.yaml
       - docs/swagger.json
+      - cmd/shoplannerctl/openapi3.gen.json
     cmds:
       - go tool github.com/swaggo/swag/cmd/swag init -g cmd/backend/main.go
+      - go run ./tools/openapi3conv -in docs/swagger.json -out cmd/shoplannerctl/openapi3.gen.json
       - go generate ./...
 
   build:
