@@ -54,8 +54,9 @@ func (p *StdinPrompter) PromptSecret(prompt string) (string, error) {
 	return string(secret), nil
 }
 
+// ask prints the label verbatim, as restish's prompter does, so a handler's "login: " reads the same in both.
 func (p *StdinPrompter) ask(prompt string) {
-	_, _ = fmt.Fprint(p.out, prompt+": ")
+	_, _ = fmt.Fprint(p.out, prompt)
 }
 
 func (p *StdinPrompter) readLine() (string, error) {

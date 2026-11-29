@@ -160,7 +160,9 @@ func TestAuthenticate_NoCache_LogsIn(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 1, f.loginHits)
 	require.Equal(t, 0, f.refreshHits)
-	require.Equal(t, []string{"password"}, f.pr.secrets)
+	// The labels carry their own separator: restish's prompter prints them verbatim.
+	require.Equal(t, []string{"login: "}, f.pr.prompts)
+	require.Equal(t, []string{"password: "}, f.pr.secrets)
 	require.Equal(t, "Bearer "+f.access, req.Header.Get("Auth"))
 	require.Equal(t, "alice", f.loginBody["login"])
 	require.Equal(t, "pw", f.loginBody["password"])
@@ -237,12 +239,59 @@ func TestAuthenticate_LoginFromParams_NotPrompted(t *testing.T) {
 	require.Equal(t, "bob", f.loginBody["login"])
 }
 
+// A refresh the server answered with anything but 200 falls back to the login prompt, not only 401/403.
+func TestAuthenticate_RefreshServerError_FallsBackToLogin(t *testing.T) {
+	f := newFixture(t)
+	f.seed(t, time.Now().Add(-time.Minute), time.Now().Add(24*time.Hour))
+	f.refreshStatus = http.StatusInternalServerError
+	req, err := authenticate(t, f, f.ac(false, nil))
+	require.NoError(t, err)
+	require.Equal(t, 1, f.refreshHits)
+	require.Equal(t, 1, f.loginHits)
+	require.Equal(t, "Bearer "+f.access, req.Header.Get("Auth"))
+}
+
+// A refresh that never got an answer says nothing about the refresh token: asking for the password would
+// not help either, so the error is returned as is.
+func TestAuthenticate_RefreshUnreachable_ReturnsErrorWithoutPrompt(t *testing.T) {
+	f := newFixture(t)
+	old := f.seed(t, time.Now().Add(-time.Minute), time.Now().Add(24*time.Hour))
+	f.srv.Close()
+
+	_, err := ctlauth.New().Token(context.Background(), f.ac(false, nil))
+	require.Error(t, err)
+	require.NotErrorIs(t, err, ctlauth.ErrLoginRejected)
+	require.ErrorContains(t, err, "/auth/refresh")
+	require.Empty(t, f.pr.prompts)
+	require.Empty(t, f.pr.secrets)
+	require.Equal(t, 0, f.loginHits)
+
+	got, err := f.store.Get(ctlauth.CacheKey(f.base()))
+	require.NoError(t, err)
+	require.Equal(t, old, *got, "cache changed")
+}
+
+func TestAuthenticate_RefreshCancelled_ReturnsContextError(t *testing.T) {
+	f := newFixture(t)
+	f.seed(t, time.Now().Add(-time.Minute), time.Now().Add(24*time.Hour))
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	_, err := ctlauth.New().Token(ctx, f.ac(false, nil))
+	require.ErrorIs(t, err, context.Canceled)
+	require.Empty(t, f.pr.prompts)
+	require.Empty(t, f.pr.secrets)
+	require.Equal(t, 0, f.refreshHits+f.loginHits)
+}
+
 func TestParametersAndCacheKey(t *testing.T) {
+	// Only the login: a declared password parameter would make restish's configure flow ask for it and
+	// store it in the config file, and the password is never stored.
 	params := ctlauth.New().Parameters()
-	require.Len(t, params, 2)
+	require.Len(t, params, 1)
 	require.Equal(t, "login", params[0].Name)
 	require.False(t, params[0].Required)
-	require.Equal(t, "password", params[1].Name)
-	require.True(t, params[1].Secret)
+	require.False(t, params[0].Secret)
 	require.Equal(t, "shoplannerctl|http://x/api/v1", ctlauth.CacheKey("http://x/api/v1/"))
 }

@@ -24,6 +24,10 @@ const (
 	skewMargin = 30 * time.Second
 	authHeader = "Auth"
 	tokenType  = "Bearer"
+
+	// Prompt labels carry their own separator: restish's prompter prints a label verbatim.
+	loginPrompt    = "login: "
+	passwordPrompt = "password: "
 )
 
 var (
@@ -54,11 +58,12 @@ func CacheKey(baseURL string) string {
 	return "shoplannerctl|" + strings.TrimRight(baseURL, "/")
 }
 
-// Parameters lists the profile parameters: the login may be preconfigured, the password never.
+// Parameters lists the profile parameters: the login may be preconfigured. The password is deliberately
+// absent: restish's configure flow asks for every declared parameter and stores it in its config file,
+// while the password is always prompted for and never stored.
 func (h *Handler) Parameters() []auth.Param {
 	return []auth.Param{
 		{Name: "login", Description: "account login (prompted if absent)", Required: false, Secret: false},
-		{Name: "password", Description: "account password (always prompted)", Required: false, Secret: true},
 	}
 }
 
@@ -92,8 +97,15 @@ func (h *Handler) Token(ctx context.Context, ac auth.AuthContext) (string, error
 
 	if cached != nil && cached.RefreshToken != "" && h.fresh(cached.RefreshToken) {
 		resp, err := h.post(ctx, ac, "/auth/refresh", map[string]string{"refresh_token": cached.RefreshToken})
-		if err == nil {
+
+		switch {
+		case err == nil:
 			return h.store(ac, key, resp)
+		// Only a server that answered and refused the refresh token is a reason to ask for the password.
+		// A transport failure or a cancelled context would fail the login the same way, after a pointless
+		// prompt.
+		case !errors.Is(err, ErrLoginRejected) && !errors.Is(err, ErrUnexpectedStatus):
+			return "", fmt.Errorf("refresh: %w", err)
 		}
 	}
 
@@ -144,13 +156,13 @@ func (h *Handler) login(ctx context.Context, ac auth.AuthContext) (tokenResponse
 	if login == "" {
 		var err error
 
-		login, err = ac.Prompter.Prompt("login")
+		login, err = ac.Prompter.Prompt(loginPrompt)
 		if err != nil {
 			return tokenResponse{}, fmt.Errorf("prompt login: %w", err)
 		}
 	}
 
-	password, err := ac.Prompter.PromptSecret("password")
+	password, err := ac.Prompter.PromptSecret(passwordPrompt)
 	if err != nil {
 		return tokenResponse{}, fmt.Errorf("prompt password: %w", err)
 	}

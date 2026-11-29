@@ -21,16 +21,18 @@ func TestStdinPrompter_NonTerminalReadsLines(t *testing.T) {
 	var prompts bytes.Buffer
 	p := shoplannerctl.NewStdinPrompter(in, &prompts)
 
-	login, err := p.Prompt("login")
+	// Labels are printed verbatim, like restish's own prompter does, so the auth handler's "login: " reads
+	// the same in watch as in restish commands.
+	login, err := p.Prompt("login: ")
 	require.NoError(t, err)
 	require.Equal(t, "alice", login)
 
-	password, err := p.PromptSecret("password")
+	password, err := p.PromptSecret("password: ")
 	require.NoError(t, err)
 	require.Equal(t, "secret pw", password)
 
 	require.Equal(t, "login: password: ", prompts.String())
 
-	_, err = p.Prompt("again")
+	_, err = p.Prompt("again: ")
 	require.Error(t, err)
 }
