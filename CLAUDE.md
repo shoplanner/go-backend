@@ -8,7 +8,7 @@ Build system is [Task](https://taskfile.dev) (`taskfile.yml`). Note: `task`, `go
 necessarily installed on PATH — the plain `go` equivalents are listed alongside.
 
 ```bash
-task generate        # swag init (-g cmd/backend/main.go) + go generate ./...
+task generate        # swag init (-g cmd/backend/main.go) + tools/openapi3conv + go generate ./...
 task build           # runs generate, then builds bin/backend and bin/shoplannerctl
 task run             # prepares .dev database/signing key, builds and runs the backend
 task test            # go test ./... -race
@@ -56,6 +56,9 @@ so `python3` is also required for `task generate`:
 - `tools/goenum.py` — runs `go-enum` on files carrying `//go:generate python $GOENUM`. Triggered by `// ENUM(...)`
   comments above an integer type (see `internal/backend/list/model.go`). Output: `*.enum.gen.go` — generated,
   never edit.
+- `tools/openapi3conv` — Go program (`go run ./tools/openapi3conv -in docs/swagger.json -out
+  cmd/shoplannerctl/openapi3.gen.json`), run by `task generate` right after swag: Swagger 2 → OpenAPI 3 for the
+  shoplannerctl CLI. See the shoplannerctl section.
 - `tools/task_why.py` — not a generator: explains a Task target's up-to-date verdict, which `task --status`
   only reports as a yes/no. It expands the target's `sources`/`generates` globs and prints what each matched,
   and diffs source hashes against a snapshot in `.task/why/` to name the files that changed (`-n` inspects
@@ -78,27 +81,43 @@ via `task generate`, not bare `go generate`.
 
 ## shoplannerctl (`cmd/shoplannerctl`)
 
-The administrative CLI, shipped in the same package as the server because its whole point is to be already on
-the machine when the server will not start. Cobra, one command tree:
+The command-line client of the HTTP API, shipped in the same package as the server. It is an embedded
+[restish](https://github.com/rest-sh/restish) v2: every operation of the API becomes a root command named after
+its `operationId` (`shoplannerctl product-list-get`, `shoplannerctl user-register login: alice, password: secret`;
+`--help` on any of them lists its body fields). There are no `db` commands and nothing opens the SQLite file.
 
 ```bash
-shoplannerctl db dedup-logins --db /var/lib/shoplanner/shoplanner.db   # interactive
-shoplannerctl db dedup-logins --report   # list only, exits 1 if anything is duplicated
-shoplannerctl db dedup-logins --yes      # keep the account owning the most data, rename the rest
+SHOPLANNER_URL=http://host:3000/api/v1 shoplannerctl product-list-get
+shoplannerctl product-list-create title: Продукты
+shoplannerctl watch <list-id>   # stream list events (WebSocket), one JSON object per line
+shoplannerctl logout            # forget the cached tokens for the server
 ```
 
-`db …` commands open the SQLite file directly and are meant to run with the service stopped. `dedup-logins`
-resolves the duplicate logins GORM's schema allowed: it lists every login held by more than one account with how
-much data each one owns (`internal/backend/userdedup` counts the rows in every table referencing `users`), asks
-which account keeps it, renames the others to `<login>__dup__<id prefix>` — or deletes them, but only when they
-own nothing — and then creates `idx_users_login`, so a successful run means the server will boot. Everything is
-applied in one transaction after a confirmation, so a refused delete leaves the file untouched.
-
-The HTTP side of the CLI is not wired up (`client.go` is a stub). `swagger generate cli` against `docs/swagger.json`
-does work — it produces a complete cobra client for all 23 endpoints and honours the non-standard `Auth` header —
-but it wants ~126 generated files plus go-openapi/viper as direct dependencies, and its UX is bodies-as-JSON-strings
-(`--opts '{"title":"…"}'`). Not adopted yet; if it is, generate into a directory whose name is a valid import path
-(a dot-prefixed one is not) and add `cli.MakeRootCmd()`'s children under the existing root.
+- **Spec pipeline.** `task generate` runs swag (`docs/swagger.json`, Swagger 2), then `tools/openapi3conv`
+  (thin wrapper over `internal/openapi3conv`) converts it to OpenAPI 3 as `cmd/shoplannerctl/openapi3.gen.json`,
+  which is `//go:embed`ded (`spec.go`) and written into the cache dir at start so restish can load it. Generated
+  and committed — never edit; the deb build runs no generators. The converter never invents responses (an
+  operation without any makes it fail), marks `product-list-events` (the WebSocket) `x-cli-ignore`, and gives
+  public operations (`auth-login`, `auth-refresh`, `user-register`) no `security`. JSON bodies need
+  `@Accept json` on the swag annotation, otherwise the spec has `*/*` media types and restish cannot build a body.
+- **Server URL.** `SHOPLANNER_URL`, default `http://localhost:3000/api/v1` (it includes `/api/v1`; the spec's
+  relative server `/api/v1` resolves against it, so the prefix appears exactly once). Used by restish, `watch` and
+  `logout` alike.
+- **Config and cache.** If unset, `RSH_CONFIG_DIR` defaults to `<UserConfigDir>/shoplannerctl` and
+  `RSH_CACHE_DIR` to `<UserCacheDir>/shoplannerctl` (`~/.config/shoplannerctl`, `~/.cache/shoplannerctl`), so it
+  never mixes with a personal restish install. Tokens live in restish's token cache under the key
+  `shoplannerctl|<base-url>`; the password is never stored.
+- **Auth.** `internal/shoplannerctl/ctlauth` is a restish auth handler named `shoplanner`: it logs in on first
+  use (prompting for login/password — restish prompts need a terminal: with piped stdin and no `/dev/tty` they fail
+  with `unexpected EOF reading prompt`, so log in once interactively; only `watch` reads piped lines), refreshes with
+  the refresh token, takes expiry from the JWT `exp` (30s skew), and on a 401 forces a refresh/login via restish's
+  `ForceCapable`. It is bound to the spec's `ApiKeyAuth` security requirement through the profile's
+  `Credentials`, **not** the profile's `Auth` — profile auth would apply to every operation without an explicit
+  `security: []` and make `user-register` prompt for a login.
+- **Server status codes the client relies on.** Token failures in `JWTMiddleware` (expired, foreign, missing
+  `Bearer `), a bad refresh token and bad login credentials answer `401`; the role middleware stays `403`.
+  Tokens are still stateless, so the server's `Logout` is a no-op: `shoplannerctl logout` only drops the local cache.
+- **DELETE with a body.** `product-list-delete-products` sends its body with DELETE; restish does this fine.
 
 ## Runtime configuration
 
@@ -142,7 +161,8 @@ Auth is layered in `main` by registration order: `auth` and `user` routes are re
 `apiGroup.Use(jwtMiddleware.Middleware())`, so everything registered after it is authenticated. Handlers read the
 caller via `authAPI.GetUserID(ctx)`, which the middleware puts in the Gin context. Access/refresh tokens are ES256
 JWTs (`auth/provider/jwt.go`) and are fully stateless: there is no token store, so `Logout` is a no-op and
-issued tokens cannot be revoked before they expire.
+issued tokens cannot be revoked before they expire. Every token failure in the middleware, a bad refresh token and
+bad login credentials answer `401` (the role middleware answers `403`).
 
 Real-time list updates: `list/service` keeps an in-memory `map[providerID]*eventProvider` of per-(user, list)
 channels; mutations fan out `list.Event` values and `list/api/websocket.go` streams them over
@@ -204,8 +224,7 @@ Two committed artifact sets under `testdata/` are the actual contract:
   with that index line removed and two logins held by two accounts each. GORM's user model declared
   `Login string` with only a size tag, so `AutoMigrate` rebuilt `users` with **no uniqueness at all**, and
   production accumulated duplicates. `dedup_test.go` covers what that costs — `user/repo.NewRepo` cannot create
-  the index and the server does not start — and covers `internal/backend/userdedup`, the code behind
-  `shoplannerctl db dedup-logins`.
+  the index and the server does not start — (the `shoplannerctl db dedup-logins` command that once resolved it has been removed).
 
 `TestLegacyAndFreshDatabasesHaveTheSameShape` compares a legacy database against a fresh one column by column
 via `PRAGMA table_info`. `users` is the one accepted exception: GORM's `AutoMigrate` used to rebuild that table

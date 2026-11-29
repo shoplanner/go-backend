@@ -32,9 +32,11 @@ tasks:
       - "**/*.go"
     generates:
       - bin/backend
+      - bin/shoplannerctl
     deps: [generate]
     cmds:
       - go build -ldflags="-w -s" -o bin/backend ./cmd/backend
+      - go build -ldflags="-w -s" -o bin/shoplannerctl ./cmd/shoplannerctl
 
   test:
     cmds:

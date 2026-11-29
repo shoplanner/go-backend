@@ -33,8 +33,8 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=1 go build -ldflags="-w -s" -o bin/backend ./cmd/backend
 
-# shoplannerctl ships with the server because its db commands are what an operator reaches for
-# when the server will not start, and it has to be on the machine before that happens.
+# shoplannerctl is the HTTP client of the API (embedded restish); it ships with the server so an operator
+# has a ready client on the machine. Its OpenAPI spec is embedded and committed, no generator runs here.
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=1 go build -ldflags="-w -s" -o bin/shoplannerctl ./cmd/shoplannerctl
