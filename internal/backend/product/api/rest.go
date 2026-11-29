@@ -36,6 +36,7 @@ func RegisterREST(r *gin.RouterGroup, service *service.Service) {
 // @Param		product	body	product.Options	true	"product to create"
 // @Produce	json
 // @Security ApiKeyAuth
+// @Success	200 {object} product.Product
 // @Router		/product [post]
 func (h *ProductHandler) Create(c *gin.Context) {
 	var model product.Options
@@ -60,6 +61,7 @@ func (h *ProductHandler) Create(c *gin.Context) {
 // @Param		product	body	product.Options	true	"product to update"
 // @Produce	json
 // @Security ApiKeyAuth
+// @Success	200 {object} product.Product
 // @Router		/product/id/{id} [put]
 func (h *ProductHandler) Update(c *gin.Context) {
 	var model product.Options
@@ -89,6 +91,7 @@ func (h *ProductHandler) Update(c *gin.Context) {
 // @Accept		json
 // @Param		id	path	string	true	"product id"
 // @Produce	json
+// @Success	200 {object} product.Product
 // @Router		/product/id/{id} [get]
 // @Security ApiKeyAuth
 func (h *ProductHandler) Get(c *gin.Context) {
@@ -113,6 +116,7 @@ func (h *ProductHandler) Get(c *gin.Context) {
 // @Accept		json
 // @Param		ids	path	[]string	true	"product id"
 // @Produce	json
+// @Success	200 {array} product.Product
 // @Router		/product/list/{ids} [get]
 // @Security ApiKeyAuth
 func (h *ProductHandler) GetList(c *gin.Context) {

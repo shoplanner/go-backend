@@ -32,6 +32,7 @@ func RegisterREST(r *gin.RouterGroup, userService *service.Service, middleware *
 // @Param		opts	body	user.CreateOptions	true	"data for creating new user"
 // @Accept		json
 // @Produce	json
+// @Success	200 {object} user.User
 // @Router		/user/register [post]
 func (h *Handler) Register(c *gin.Context) {
 	var opts user.CreateOptions

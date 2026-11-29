@@ -33,15 +33,15 @@ type ProductStateOptions struct {
 	Count       mo.Option[int32]                   `json:"count" swaggertype:"number" extensions:"x-nullable"`
 	FormIndex   mo.Option[int32]                   `json:"form_idx" swaggertype:"number" extensions:"x-nullable"`
 	Status      StateStatus                        `json:"status" swaggertype:"string"`
-	Replacement mo.Option[ProductStateReplacement] `json:"replacement"`
+	Replacement mo.Option[ProductStateReplacement] `json:"replacement" swaggertype:"object" extensions:"x-nullable"`
 }
 
 type ProductState struct {
 	ProductStateOptions
 
 	Product   product.Product               `json:"product"`
-	CreatedAt date.CreateDate[ProductState] `json:"created_at"`
-	UpdatedAt date.UpdateDate[ProductState] `json:"updated_at"`
+	CreatedAt date.CreateDate[ProductState] `json:"created_at" swaggertype:"string"`
+	UpdatedAt date.UpdateDate[ProductState] `json:"updated_at" swaggertype:"string"`
 }
 
 // ENUM(owner=1,admin,editor,executing,viewer)
@@ -56,8 +56,8 @@ type Member struct {
 	MemberOptions
 
 	UserName  user.Login              `json:"username"`
-	CreatedAt date.CreateDate[Member] `json:"created_at"`
-	UpdatedAt date.UpdateDate[Member] `json:"updated_at"`
+	CreatedAt date.CreateDate[Member] `json:"created_at" swaggertype:"string"`
+	UpdatedAt date.UpdateDate[Member] `json:"updated_at" swaggertype:"string"`
 }
 
 func NewZeroMember() Member {
@@ -79,9 +79,9 @@ type ProductList struct {
 
 	States    []ProductState               `json:"states"`
 	Members   []Member                     `json:"members"`
-	ID        id.ID[ProductList]           `json:"id"`
-	UpdatedAt date.UpdateDate[ProductList] `json:"updated_at"`
-	CreatedAt date.CreateDate[ProductList] `json:"created_at"`
+	ID        id.ID[ProductList]           `json:"id" swaggertype:"string"`
+	UpdatedAt date.UpdateDate[ProductList] `json:"updated_at" swaggertype:"string"`
+	CreatedAt date.CreateDate[ProductList] `json:"created_at" swaggertype:"string"`
 }
 
 func (l ProductList) CheckRole(userID id.ID[user.User], role MemberType) (Member, error) {

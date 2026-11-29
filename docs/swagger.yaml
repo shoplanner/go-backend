@@ -52,6 +52,47 @@ definitions:
       password:
         type: string
     type: object
+  favorite.Favorite:
+    properties:
+      created_at:
+        type: string
+      product:
+        $ref: '#/definitions/product.Product'
+      updated_at:
+        type: string
+    type: object
+  favorite.List:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      members:
+        items:
+          $ref: '#/definitions/favorite.Member'
+        type: array
+        uniqueItems: true
+      products:
+        items:
+          $ref: '#/definitions/favorite.Favorite'
+        type: array
+        uniqueItems: true
+      type:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  favorite.Member:
+    properties:
+      created_at:
+        type: string
+      type:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
   list.ListOptions:
     properties:
       status:
@@ -59,11 +100,65 @@ definitions:
       title:
         type: string
     type: object
+  list.Member:
+    properties:
+      created_at:
+        type: string
+      type:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+      username:
+        type: string
+    type: object
   list.MemberOptions:
     properties:
       type:
         type: string
       user_id:
+        type: string
+    type: object
+  list.ProductList:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      members:
+        items:
+          $ref: '#/definitions/list.Member'
+        type: array
+      states:
+        items:
+          $ref: '#/definitions/list.ProductState'
+        type: array
+      status:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  list.ProductState:
+    properties:
+      count:
+        type: number
+        x-nullable: true
+      created_at:
+        type: string
+      form_idx:
+        type: number
+        x-nullable: true
+      product:
+        $ref: '#/definitions/product.Product'
+      replacement:
+        type: object
+        x-nullable: true
+      status:
+        type: string
+      updated_at:
         type: string
     type: object
   product.Options:
@@ -75,6 +170,23 @@ definitions:
           type: string
         type: array
       name:
+        type: string
+    type: object
+  product.Product:
+    properties:
+      category:
+        type: string
+      created_at:
+        type: string
+      forms:
+        items:
+          type: string
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+      updated_at:
         type: string
     type: object
   shopmap.Options:
@@ -94,6 +206,31 @@ definitions:
     required:
     - title
     type: object
+  shopmap.ShopMap:
+    properties:
+      categories:
+        items:
+          type: string
+        type: array
+        uniqueItems: true
+      created_at:
+        type: string
+      id:
+        type: string
+      owner_id:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+      viewers_id:
+        items:
+          type: string
+        type: array
+        uniqueItems: true
+    required:
+    - title
+    type: object
   user.CreateOptions:
     properties:
       login:
@@ -103,6 +240,15 @@ definitions:
         type: string
     required:
     - password
+    type: object
+  user.User:
+    properties:
+      id:
+        type: string
+      login:
+        type: string
+      role:
+        type: string
     type: object
 info:
   contact: {}
@@ -169,13 +315,17 @@ paths:
       operationId: get-favorite-list-id
       parameters:
       - description: id of favorites list
-        in: query
+        in: path
         name: id
         required: true
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/favorite.List'
       security:
       - ApiKeyAuth: []
       summary: get list of favorite products by id
@@ -198,7 +348,11 @@ paths:
           $ref: '#/definitions/api.ProductList'
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/favorite.List'
       security:
       - ApiKeyAuth: []
       summary: remove some products from favorite list
@@ -220,7 +374,11 @@ paths:
           $ref: '#/definitions/api.ProductList'
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/favorite.List'
       security:
       - ApiKeyAuth: []
       summary: add new products to list of favorties
@@ -231,7 +389,13 @@ paths:
       operationId: get-user-favorites-lists
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/favorite.List'
+            type: array
       security:
       - ApiKeyAuth: []
       summary: get all favorites lists, related to logged user
@@ -242,7 +406,13 @@ paths:
       operationId: product-list-get
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/list.ProductList'
+            type: array
       security:
       - ApiKeyAuth: []
       summary: get product lists by user id
@@ -261,7 +431,11 @@ paths:
           $ref: '#/definitions/list.ListOptions'
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/list.ProductList'
       security:
       - ApiKeyAuth: []
       summary: creates new product list
@@ -276,7 +450,9 @@ paths:
         name: id
         required: true
         type: string
-      responses: {}
+      responses:
+        "200":
+          description: OK
       security:
       - ApiKeyAuth: []
       summary: delete product list by id
@@ -292,7 +468,11 @@ paths:
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/list.ProductList'
       security:
       - ApiKeyAuth: []
       summary: get product list by list id
@@ -316,7 +496,11 @@ paths:
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/list.ProductList'
       security:
       - ApiKeyAuth: []
       summary: update product list by id
@@ -343,7 +527,11 @@ paths:
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/list.ProductList'
       security:
       - ApiKeyAuth: []
       summary: delete members from product list
@@ -367,7 +555,11 @@ paths:
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/list.ProductList'
       security:
       - ApiKeyAuth: []
       summary: add viewers to product list
@@ -390,7 +582,11 @@ paths:
           items:
             type: string
           type: array
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/list.ProductList'
       security:
       - ApiKeyAuth: []
       summary: delete products from product list
@@ -416,7 +612,11 @@ paths:
           type: object
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/list.ProductList'
       security:
       - ApiKeyAuth: []
       summary: add new products to product list
@@ -442,7 +642,11 @@ paths:
         required: true
         schema:
           $ref: '#/definitions/api.ProductStateOptions'
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/list.ProductState'
       security:
       - ApiKeyAuth: []
       summary: update single product state in given product list
@@ -465,7 +669,9 @@ paths:
           items:
             type: string
           type: array
-      responses: {}
+      responses:
+        "200":
+          description: OK
       security:
       - ApiKeyAuth: []
       summary: change order of products in product list
@@ -507,7 +713,11 @@ paths:
           $ref: '#/definitions/product.Options'
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/product.Product'
       security:
       - ApiKeyAuth: []
       summary: Creates new product
@@ -526,7 +736,11 @@ paths:
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/product.Product'
       security:
       - ApiKeyAuth: []
       summary: Get product info
@@ -548,7 +762,11 @@ paths:
           $ref: '#/definitions/product.Options'
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/product.Product'
       security:
       - ApiKeyAuth: []
       summary: Update existing new product
@@ -570,7 +788,13 @@ paths:
         type: array
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/product.Product'
+            type: array
       security:
       - ApiKeyAuth: []
       summary: Get products info
@@ -590,7 +814,11 @@ paths:
           $ref: '#/definitions/shopmap.Options'
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/shopmap.ShopMap'
       security:
       - ApiKeyAuth: []
       summary: Creates new shop map
@@ -607,7 +835,11 @@ paths:
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/shopmap.ShopMap'
       security:
       - ApiKeyAuth: []
       summary: Deletes shop map
@@ -622,7 +854,11 @@ paths:
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/shopmap.ShopMap'
       security:
       - ApiKeyAuth: []
       summary: Get existing shop map by it's ID
@@ -646,7 +882,11 @@ paths:
           $ref: '#/definitions/shopmap.Options'
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/shopmap.ShopMap'
       security:
       - ApiKeyAuth: []
       summary: fully updates shop map
@@ -665,7 +905,11 @@ paths:
         type: string
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/shopmap.ShopMap'
       security:
       - ApiKeyAuth: []
       summary: adds current user to viewers of given shop map
@@ -692,7 +936,11 @@ paths:
           type: array
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/shopmap.ShopMap'
       security:
       - ApiKeyAuth: []
       summary: only reorder categories in given shop map
@@ -703,7 +951,13 @@ paths:
       operationId: shopmap-get-current-user
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/shopmap.ShopMap'
+            type: array
       security:
       - ApiKeyAuth: []
       summary: Get shop maps of current logged user
@@ -736,7 +990,11 @@ paths:
           $ref: '#/definitions/user.CreateOptions'
       produces:
       - application/json
-      responses: {}
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/user.User'
       summary: creates new user
       tags:
       - User

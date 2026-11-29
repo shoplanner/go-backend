@@ -50,6 +50,7 @@ func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logg
 // @Accept		json
 // @Param		config	body	shopmap.Options	true	"shop map to create"
 // @Produce	json
+// @Success	200 {object} shopmap.ShopMap
 // @Router		/shopmap [post]
 // @Security ApiKeyAuth
 func (h *Handler) CreateMap(ctx *gin.Context) {
@@ -75,6 +76,7 @@ func (h *Handler) CreateMap(ctx *gin.Context) {
 // @Tags		ShopMap
 // @Param		id	path	string	false	"id of shop map"
 // @Produce	json
+// @Success	200 {object} shopmap.ShopMap
 // @Router		/shopmap/id/{id} [get]
 // @Security ApiKeyAuth
 func (h *Handler) GetByID(ctx *gin.Context) {
@@ -104,6 +106,7 @@ func (h *Handler) GetByID(ctx *gin.Context) {
 // @Tags		ShopMap
 // @Produce	json
 // @Security ApiKeyAuth
+// @Success	200 {array} shopmap.ShopMap
 // @Router		/shopmap/user [get]
 func (h *Handler) GetCurrentUserList(ctx *gin.Context) {
 	shopMapList, err := h.service.GetByUserID(ctx, api.GetUserID(ctx))
@@ -124,6 +127,7 @@ func (h *Handler) GetCurrentUserList(ctx *gin.Context) {
 // @Tags		ShopMap
 // @Produce	json
 // @Security ApiKeyAuth
+// @Success	200 {object} shopmap.ShopMap
 // @Router		/shopmap/id/{id} [delete]
 func (h *Handler) DeleteMap(ctx *gin.Context) {
 	mapID, err := uuid.Parse(ctx.Param("id"))
@@ -155,6 +159,7 @@ func (h *Handler) DeleteMap(ctx *gin.Context) {
 // @Param		config	body	shopmap.Options	true	"new configuration"
 // @Produce	json
 // @Accept		json
+// @Success	200 {object} shopmap.ShopMap
 // @Router		/shopmap/id/{id} [put]
 // @Security ApiKeyAuth
 func (h *Handler) UpdateMap(ctx *gin.Context) {
@@ -192,6 +197,7 @@ type CategoryList struct {
 // @Param		categories	body	[]string	true	"new order of categories"
 // @Accept		json
 // @Produce	json
+// @Success	200 {object} shopmap.ShopMap
 // @Router		/shopmap/id/{id}/reorder [patch]
 // @Security ApiKeyAuth
 func (h *Handler) ReorderMap(c *gin.Context) {
@@ -223,6 +229,7 @@ func (h *Handler) ReorderMap(c *gin.Context) {
 // @Param		id			path	string		true	"id of shop map"
 // @Accept		json
 // @Produce	json
+// @Success	200 {object} shopmap.ShopMap
 // @Router		/shopmap/id/{id}/join [patch]
 // @Security ApiKeyAuth
 func (h *Handler) JoinMap(c *gin.Context) {

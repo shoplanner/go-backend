@@ -17,9 +17,9 @@ type Login string
 type Hash string
 
 type User struct {
-	ID           id.ID[User] `json:"id"`
-	Role         Role        `json:"role"`
-	Login        Login       `json:"login"`
+	ID           id.ID[User] `json:"id" swaggertype:"string"`
+	Role         Role        `json:"role" swaggertype:"string"`
+	Login        Login       `json:"login" swaggertype:"string"`
 	PasswordHash Hash        `json:"-"`
 }
 

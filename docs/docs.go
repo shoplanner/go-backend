@@ -122,11 +122,18 @@ const docTemplate = `{
                         "type": "string",
                         "description": "id of favorites list",
                         "name": "id",
-                        "in": "query",
+                        "in": "path",
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/favorite.List"
+                        }
+                    }
+                }
             }
         },
         "/favorite/id/{id}/product": {
@@ -162,7 +169,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/favorite.List"
+                        }
+                    }
+                }
             },
             "delete": {
                 "security": [
@@ -196,7 +210,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/favorite.List"
+                        }
+                    }
+                }
             }
         },
         "/favorite/user": {
@@ -214,7 +235,17 @@ const docTemplate = `{
                 ],
                 "summary": "get all favorites lists, related to logged user",
                 "operationId": "get-user-favorites-lists",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/favorite.List"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/lists": {
@@ -232,7 +263,17 @@ const docTemplate = `{
                 ],
                 "summary": "get product lists by user id",
                 "operationId": "product-list-get",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/list.ProductList"
+                            }
+                        }
+                    }
+                }
             },
             "post": {
                 "security": [
@@ -262,7 +303,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/list.ProductList"
+                        }
+                    }
+                }
             }
         },
         "/lists/{id}": {
@@ -289,7 +337,14 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/list.ProductList"
+                        }
+                    }
+                }
             },
             "put": {
                 "security": [
@@ -326,7 +381,14 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/list.ProductList"
+                        }
+                    }
+                }
             },
             "delete": {
                 "security": [
@@ -348,7 +410,11 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
             }
         },
         "/lists/{id}/members": {
@@ -387,7 +453,14 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/list.ProductList"
+                        }
+                    }
+                }
             },
             "delete": {
                 "security": [
@@ -427,7 +500,14 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/list.ProductList"
+                        }
+                    }
+                }
             }
         },
         "/lists/{id}/products": {
@@ -469,7 +549,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/list.ProductList"
+                        }
+                    }
+                }
             },
             "delete": {
                 "security": [
@@ -503,7 +590,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/list.ProductList"
+                        }
+                    }
+                }
             }
         },
         "/lists/{id}/products/{product_id}": {
@@ -543,7 +637,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/list.ProductState"
+                        }
+                    }
+                }
             }
         },
         "/lists/{id}/reorder": {
@@ -579,7 +680,11 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    }
+                }
             }
         },
         "/lists/{id}/ws": {
@@ -643,7 +748,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/product.Product"
+                        }
+                    }
+                }
             }
         },
         "/product/id/{id}": {
@@ -673,7 +785,14 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/product.Product"
+                        }
+                    }
+                }
             },
             "put": {
                 "security": [
@@ -707,7 +826,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/product.Product"
+                        }
+                    }
+                }
             }
         },
         "/product/list/{ids}": {
@@ -741,7 +867,17 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/product.Product"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/shopmap": {
@@ -773,7 +909,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/shopmap.ShopMap"
+                        }
+                    }
+                }
             }
         },
         "/shopmap/id/{id}": {
@@ -799,7 +942,14 @@ const docTemplate = `{
                         "in": "path"
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/shopmap.ShopMap"
+                        }
+                    }
+                }
             },
             "put": {
                 "security": [
@@ -836,7 +986,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/shopmap.ShopMap"
+                        }
+                    }
+                }
             },
             "delete": {
                 "security": [
@@ -861,7 +1018,14 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/shopmap.ShopMap"
+                        }
+                    }
+                }
             }
         },
         "/shopmap/id/{id}/join": {
@@ -891,7 +1055,14 @@ const docTemplate = `{
                         "required": true
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/shopmap.ShopMap"
+                        }
+                    }
+                }
             }
         },
         "/shopmap/id/{id}/reorder": {
@@ -933,7 +1104,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/shopmap.ShopMap"
+                        }
+                    }
+                }
             }
         },
         "/shopmap/user": {
@@ -951,7 +1129,17 @@ const docTemplate = `{
                 ],
                 "summary": "Get shop maps of current logged user",
                 "operationId": "shopmap-get-current-user",
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/shopmap.ShopMap"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/user": {
@@ -1000,7 +1188,14 @@ const docTemplate = `{
                         }
                     }
                 ],
-                "responses": {}
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/user.User"
+                        }
+                    }
+                }
             }
         }
     },
@@ -1086,6 +1281,68 @@ const docTemplate = `{
                 }
             }
         },
+        "favorite.Favorite": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "product": {
+                    "$ref": "#/definitions/product.Product"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "favorite.List": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "members": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "#/definitions/favorite.Member"
+                    }
+                },
+                "products": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "#/definitions/favorite.Favorite"
+                    }
+                },
+                "type": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "favorite.Member": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
         "list.ListOptions": {
             "type": "object",
             "properties": {
@@ -1097,6 +1354,26 @@ const docTemplate = `{
                 }
             }
         },
+        "list.Member": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
         "list.MemberOptions": {
             "type": "object",
             "properties": {
@@ -1104,6 +1381,67 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "list.ProductList": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "members": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/list.Member"
+                    }
+                },
+                "states": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/list.ProductState"
+                    }
+                },
+                "status": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "list.ProductState": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "form_idx": {
+                    "type": "number",
+                    "x-nullable": true
+                },
+                "product": {
+                    "$ref": "#/definitions/product.Product"
+                },
+                "replacement": {
+                    "type": "object",
+                    "x-nullable": true
+                },
+                "status": {
+                    "type": "string"
+                },
+                "updated_at": {
                     "type": "string"
                 }
             }
@@ -1121,6 +1459,32 @@ const docTemplate = `{
                     }
                 },
                 "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "product.Product": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "forms": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "updated_at": {
                     "type": "string"
                 }
             }
@@ -1150,6 +1514,43 @@ const docTemplate = `{
                 }
             }
         },
+        "shopmap.ShopMap": {
+            "type": "object",
+            "required": [
+                "title"
+            ],
+            "properties": {
+                "categories": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "owner_id": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "viewers_id": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "user.CreateOptions": {
             "type": "object",
             "required": [
@@ -1162,6 +1563,20 @@ const docTemplate = `{
                 "password": {
                     "type": "string",
                     "maxLength": 72
+                }
+            }
+        },
+        "user.User": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "login": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
                 }
             }
         }

@@ -46,8 +46,9 @@ func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logg
 // @ID			get-favorite-list-id
 // @Tags		Favorites
 //
-// @Param		id	query	string	true	"id of favorites list"
+// @Param		id	path	string	true	"id of favorites list"
 // @Produce	json
+// @Success	200 {object} favorite.List
 // @Router		/favorite/id/{id} [get]
 // @Security	ApiKeyAuth
 func (h *Handler) GetFavoriteListByID(c *gin.Context) {
@@ -77,6 +78,7 @@ func (h *Handler) GetFavoriteListByID(c *gin.Context) {
 // @Param		id			path	string				true	"id of favorites list"
 // @Param		products	body	ProductList	true	"ids of new products"
 // @Produce	json
+// @Success	200 {object} favorite.List
 // @Router		/favorite/id/{id}/product [post]
 // @Security	ApiKeyAuth
 func (h *Handler) AppendProductList(ctx *gin.Context) {
@@ -128,6 +130,7 @@ func (h *Handler) AppendProductList(ctx *gin.Context) {
 // @Param		id			path	string				true	"id of favorites list"
 // @Param		products	body	ProductList	true	"ids of new products"
 // @Produce	json
+// @Success	200 {object} favorite.List
 // @Router		/favorite/id/{id}/product [delete]
 // @Security	ApiKeyAuth
 func (h *Handler) DeleteProductList(ctx *gin.Context) {
@@ -175,6 +178,7 @@ func (h *Handler) DeleteProductList(ctx *gin.Context) {
 // @Tags		Favorites
 //
 // @Produce	json
+// @Success	200 {array} favorite.List
 // @Router		/favorite/user [get]
 // @Security	ApiKeyAuth
 func (h *Handler) GetUserLists(c *gin.Context) {

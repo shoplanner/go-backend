@@ -33,8 +33,8 @@ func ErrProductNotFound(listID id.ID[List], productID id.ID[product.Product]) er
 
 type Favorite struct {
 	Product   product.Product           `json:"product"`
-	CreatedAt date.CreateDate[Favorite] `json:"created_at"`
-	UpdatedAt date.UpdateDate[Favorite] `json:"updated_at"`
+	CreatedAt date.CreateDate[Favorite] `json:"created_at" swaggertype:"string"`
+	UpdatedAt date.UpdateDate[Favorite] `json:"updated_at" swaggertype:"string"`
 }
 
 // ENUM(owner=1,admin,editor,viewer)
@@ -44,19 +44,19 @@ type MemberType int32
 type ListType int32
 
 type Member struct {
-	UserID    id.ID[user.User]        `json:"user_id"`
-	Type      MemberType              `json:"type"`
-	CreatedAt date.CreateDate[Member] `json:"created_at"`
-	UpdatedAt date.UpdateDate[Member] `json:"updated_at"`
+	UserID    id.ID[user.User]        `json:"user_id" swaggertype:"string"`
+	Type      MemberType              `json:"type" swaggertype:"string"`
+	CreatedAt date.CreateDate[Member] `json:"created_at" swaggertype:"string"`
+	UpdatedAt date.UpdateDate[Member] `json:"updated_at" swaggertype:"string"`
 }
 
 type List struct {
-	ID        id.ID[List]           `json:"id"`
+	ID        id.ID[List]           `json:"id" swaggertype:"string"`
 	Members   []Member              `json:"members" validate:"unique=UserID"`
-	CreatedAt date.CreateDate[List] `json:"created_at"`
-	UpdatedAt date.UpdateDate[List] `json:"updated_at"`
+	CreatedAt date.CreateDate[List] `json:"created_at" swaggertype:"string"`
+	UpdatedAt date.UpdateDate[List] `json:"updated_at" swaggertype:"string"`
 	Products  []Favorite            `json:"products" validate:"unique=Product.ID"`
-	Type      ListType              `json:"type"`
+	Type      ListType              `json:"type" swaggertype:"string"`
 }
 
 func (l List) AllowedToEdit(userID id.ID[user.User]) error {
