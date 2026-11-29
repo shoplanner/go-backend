@@ -5,7 +5,8 @@
 // keeps the tokens in restish's token cache. Two commands restish cannot provide are handled here before
 // restish sees the arguments: `watch` (the list events WebSocket) and `logout` (drop the cached tokens).
 //
-// The server is SHOPLANNER_URL, default http://localhost:3000/api/v1.
+// The server is SHOPLANNER_URL, default http://localhost:3000/api/v1; a URL without a path, such as
+// http://localhost:3000, gets the spec's /api/v1 appended (shoplannerctl.ResolveBaseURL).
 package main
 
 import (
@@ -37,6 +38,8 @@ const (
 	// securityScheme is the name of the scheme in openapi3.gen.json that authenticated operations require.
 	securityScheme = "ApiKeyAuth"
 
+	baseURLUsage = "server URL; /api/v1 is appended when it has no path"
+
 	shortRevision = 7
 	stateDirPerm  = 0o700
 
@@ -46,7 +49,8 @@ const (
 Every API operation is a command: run "shoplannerctl product-list-get" or "shoplannerctl auth-login --help".
 Authenticated commands ask for login and password on first use and cache the tokens, never the password.
 
-The server is taken from SHOPLANNER_URL (default ` + shoplannerctl.DefaultBaseURL + `).
+The server is taken from SHOPLANNER_URL (default ` + shoplannerctl.DefaultBaseURL + `); /api/v1 is
+appended when the URL has no path, so http://localhost:3000 works too.
 
 Two more commands are not generated from the API:
   shoplannerctl watch <list-id>   stream the change events of a product list, one JSON object per line
@@ -92,6 +96,13 @@ func setDefaultDirs() {
 }
 
 func runRestish(args []string) int {
+	baseURL, err := apiRoot(shoplannerctl.BaseURL())
+	if err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, err)
+
+		return 1
+	}
+
 	specPath, err := shoplannerctl.MaterializeSpec(config.NewPaths().Cache(), spec)
 	if err != nil {
 		_, _ = fmt.Fprintln(os.Stderr, err)
@@ -104,7 +115,7 @@ func runRestish(args []string) int {
 	cli.SetCommandDescription(commandShort, commandLong)
 	cli.SetVersion(version())
 	cli.AddAuthHandler(ctlauth.HandlerName, ctlauth.New())
-	cli.SetDefaultConfig(defaultConfig(shoplannerctl.BaseURL(), specPath))
+	cli.SetDefaultConfig(defaultConfig(baseURL, specPath))
 	cli.SetCommandSurface(restish.CommandSurface{
 		PromotedAPI:             apiName,
 		SupportCommandNamespace: "",
@@ -118,9 +129,20 @@ func runRestish(args []string) int {
 	return 0
 }
 
-// defaultConfig registers the API. BaseURL includes /api/v1: the spec's relative server "/api/v1" resolves
-// against it to the same path, so restish adds nothing for it and operations append only their own path,
-// while the auth handler, which gets this BaseURL, finds /auth/login under it.
+// apiRoot resolves a configured server URL against the embedded spec. Every entry point goes through it, so
+// restish, the auth handler, watch and logout share one API root and therefore one token cache key.
+func apiRoot(raw string) (string, error) {
+	root, err := shoplannerctl.ResolveBaseURL(raw, spec)
+	if err != nil {
+		return "", fmt.Errorf("server URL: %w", err)
+	}
+
+	return root, nil
+}
+
+// defaultConfig registers the API. BaseURL includes /api/v1 (see apiRoot): the spec's relative server
+// "/api/v1" resolves against it to the same path, so restish adds nothing for it and operations append only
+// their own path, while the auth handler, which gets this BaseURL, finds /auth/login under it.
 //
 // The handler is bound to the spec's security scheme rather than set as the profile's auth: restish applies
 // profile auth to every operation that lacks an explicit `security: []`, which would make auth-login and
@@ -274,10 +296,15 @@ func newWatchCmd() *cobra.Command {
 			"server closes the stream, e.g. because the list was deleted or the server restarted.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return watch(cmd.Context(), baseURL, args[0])
+			root, err := apiRoot(baseURL)
+			if err != nil {
+				return err
+			}
+
+			return watch(cmd.Context(), root, args[0])
 		},
 	}
-	cmd.Flags().StringVar(&baseURL, "base-url", shoplannerctl.BaseURL(), "API root, including /api/v1")
+	cmd.Flags().StringVar(&baseURL, "base-url", shoplannerctl.BaseURL(), baseURLUsage)
 
 	return cmd
 }
@@ -352,21 +379,26 @@ func newLogoutCmd() *cobra.Command {
 			"ones already copied elsewhere stay valid until they expire.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			root, err := apiRoot(baseURL)
+			if err != nil {
+				return err
+			}
+
 			store, err := tokenStore()
 			if err != nil {
 				return err
 			}
 
-			if err := store.Delete(ctlauth.CacheKey(baseURL)); err != nil {
+			if err := store.Delete(ctlauth.CacheKey(root)); err != nil {
 				return fmt.Errorf("delete cached token: %w", err)
 			}
 
-			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "logged out of %s\n", baseURL)
+			_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "logged out of %s\n", root)
 
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&baseURL, "base-url", shoplannerctl.BaseURL(), "API root, including /api/v1")
+	cmd.Flags().StringVar(&baseURL, "base-url", shoplannerctl.BaseURL(), baseURLUsage)
 
 	return cmd
 }
