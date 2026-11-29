@@ -131,3 +131,25 @@ func TestConvert_OperationWithoutResponses_Fails(t *testing.T) {
 	require.True(t, errors.Is(err, openapi3conv.ErrNoResponses))
 	require.Contains(t, err.Error(), "x-get")
 }
+
+func TestConvert_NoWildcardMediaTypes(t *testing.T) {
+	doc, _ := convertReal(t)
+
+	for path, item := range doc.Paths.Map() {
+		for method, op := range item.Operations() {
+			if op.RequestBody != nil && op.RequestBody.Value != nil {
+				require.NotContains(t, op.RequestBody.Value.Content, "*/*", "%s %s request", method, path)
+			}
+
+			if op.Responses == nil {
+				continue
+			}
+
+			for code, resp := range op.Responses.Map() {
+				if resp.Value != nil {
+					require.NotContains(t, resp.Value.Content, "*/*", "%s %s response %s", method, path, code)
+				}
+			}
+		}
+	}
+}

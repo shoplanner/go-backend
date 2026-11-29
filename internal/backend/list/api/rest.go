@@ -178,6 +178,7 @@ func (h *Handler) Update(ctx *gin.Context) {
 // @Param id path string true "id of product list"
 // @Produce json
 // @Success	200 {object} list.ProductList
+// @Accept json
 // @Router /lists/{id}/members [post]
 // @Security ApiKeyAuth
 func (h *Handler) AddViewerList(ctx *gin.Context) {
@@ -268,6 +269,7 @@ func (h *Handler) AddProducts(ctx *gin.Context) {
 // @Param id path string true "product list id"
 // @Param body body []string true "ids of deleting products"
 // @Success	200 {object} list.ProductList
+// @Accept json
 // @Router /lists/{id}/products [delete]
 // @Security ApiKeyAuth
 func (h *Handler) DeleteProducts(ctx *gin.Context) {
@@ -297,6 +299,7 @@ func (h *Handler) DeleteProducts(ctx *gin.Context) {
 // @Param id path string true "product list id"
 // @Param body body []string true "ids of products in new order"
 // @Success	200
+// @Accept json
 // @Router /lists/{id}/reorder [patch]
 // @Security ApiKeyAuth
 func (h *Handler) ReorderState(ctx *gin.Context) {
@@ -327,6 +330,7 @@ func (h *Handler) ReorderState(ctx *gin.Context) {
 // @Param product_id path string true "product state product id"
 // @Param body body ProductStateOptions true "product state options"
 // @Success	200 {object} list.ProductState
+// @Accept json
 // @Router /lists/{id}/products/{product_id} [patch]
 // @Security ApiKeyAuth
 func (h *Handler) UpdateProductState(ctx *gin.Context) {

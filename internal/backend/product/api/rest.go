@@ -62,6 +62,7 @@ func (h *ProductHandler) Create(c *gin.Context) {
 // @Produce	json
 // @Security ApiKeyAuth
 // @Success	200 {object} product.Product
+// @Accept		json
 // @Router		/product/id/{id} [put]
 func (h *ProductHandler) Update(c *gin.Context) {
 	var model product.Options

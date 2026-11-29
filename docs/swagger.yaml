@@ -345,6 +345,8 @@ paths:
       - Favorites
   /favorite/id/{id}/product:
     delete:
+      consumes:
+      - application/json
       operationId: remove-favorite-products
       parameters:
       - description: id of favorites list
@@ -371,6 +373,8 @@ paths:
       tags:
       - Favorites
     post:
+      consumes:
+      - application/json
       operationId: add-favorite-products
       parameters:
       - description: id of favorites list
@@ -550,6 +554,8 @@ paths:
       tags:
       - ProductList
     post:
+      consumes:
+      - application/json
       operationId: product-list-add-members
       parameters:
       - description: users to add
@@ -579,6 +585,8 @@ paths:
       - ProductList
   /lists/{id}/products:
     delete:
+      consumes:
+      - application/json
       operationId: product-list-delete-products
       parameters:
       - description: product list id
@@ -636,6 +644,8 @@ paths:
       - ProductList
   /lists/{id}/products/{product_id}:
     patch:
+      consumes:
+      - application/json
       operationId: product-list-update-state
       parameters:
       - description: product list id
@@ -666,6 +676,8 @@ paths:
       - ProductList
   /lists/{id}/reorder:
     patch:
+      consumes:
+      - application/json
       operationId: product-list-reorder-states
       parameters:
       - description: product list id
@@ -759,6 +771,8 @@ paths:
       tags:
       - Product
     put:
+      consumes:
+      - application/json
       operationId: product-update
       parameters:
       - description: product id

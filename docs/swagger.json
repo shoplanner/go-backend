@@ -153,6 +153,9 @@
                         "ApiKeyAuth": []
                     }
                 ],
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -193,6 +196,9 @@
                     {
                         "ApiKeyAuth": []
                     }
+                ],
+                "consumes": [
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -434,6 +440,9 @@
                         "ApiKeyAuth": []
                     }
                 ],
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -574,6 +583,9 @@
                         "ApiKeyAuth": []
                     }
                 ],
+                "consumes": [
+                    "application/json"
+                ],
                 "tags": [
                     "ProductList"
                 ],
@@ -616,6 +628,9 @@
                     {
                         "ApiKeyAuth": []
                     }
+                ],
+                "consumes": [
+                    "application/json"
                 ],
                 "tags": [
                     "ProductList"
@@ -663,6 +678,9 @@
                     {
                         "ApiKeyAuth": []
                     }
+                ],
+                "consumes": [
+                    "application/json"
                 ],
                 "tags": [
                     "ProductList"
@@ -809,6 +827,9 @@
                     {
                         "ApiKeyAuth": []
                     }
+                ],
+                "consumes": [
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"

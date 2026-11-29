@@ -79,6 +79,7 @@ func (h *Handler) GetFavoriteListByID(c *gin.Context) {
 // @Param		products	body	ProductList	true	"ids of new products"
 // @Produce	json
 // @Success	200 {object} favorite.List
+// @Accept		json
 // @Router		/favorite/id/{id}/product [post]
 // @Security	ApiKeyAuth
 func (h *Handler) AppendProductList(ctx *gin.Context) {
@@ -131,6 +132,7 @@ func (h *Handler) AppendProductList(ctx *gin.Context) {
 // @Param		products	body	ProductList	true	"ids of new products"
 // @Produce	json
 // @Success	200 {object} favorite.List
+// @Accept		json
 // @Router		/favorite/id/{id}/product [delete]
 // @Security	ApiKeyAuth
 func (h *Handler) DeleteProductList(ctx *gin.Context) {
