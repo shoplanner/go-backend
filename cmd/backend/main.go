@@ -17,7 +17,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
-	"github.com/samber/do"
+	"github.com/samber/do/v2"
 
 	authAPI "go-backend/internal/backend/auth/api"
 	"go-backend/internal/backend/auth/provider"
@@ -56,11 +56,15 @@ func main() {
 	zerolog.SetGlobalLevel(zerolog.InfoLevel)
 
 	injector := do.NewWithOpts(&do.InjectorOpts{
-		HookAfterRegistration: func(injector *do.Injector, serviceName string) {
-			parentLogger.Info().Str("service_name", serviceName).Msg("registered")
+		HookAfterRegistration: []func(injector *do.Scope, serviceName string){
+			func(injector *do.Scope, serviceName string) {
+				parentLogger.Info().Str("service_name", serviceName).Msg("registered")
+			},
 		},
-		HookAfterShutdown: func(injector *do.Injector, serviceName string) {
-			parentLogger.Info().Str("service_name", serviceName).Msg("shutdown")
+		HookAfterShutdown: []func(injector *do.Scope, serviceName string, err error){
+			func(injector *do.Scope, serviceName string, err error) {
+				parentLogger.Info().Str("service_name", serviceName).Err(err).Msg("shutdown")
+			},
 		},
 		Logf: func(format string, args ...any) {
 			parentLogger.Info().Msgf(format, args...)

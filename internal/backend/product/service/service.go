@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/samber/do"
+	"github.com/samber/do/v2"
 
 	"go-backend/internal/backend/product"
 	"go-backend/pkg/date"
@@ -23,9 +23,9 @@ type repo interface {
 	) (product.Product, error)
 }
 
-func Register(i *do.Injector) {
-	do.ProvideNamed[*Service](i, "product.service", func(i *do.Injector) (*Service, error) {
-		return NewService(do.MustInvokeNamed[repo](i, "product.repo")), nil
+func Register(i do.Injector) {
+	do.ProvideNamed[*Service](i, "product.service", func(i do.Injector) (*Service, error) {
+		return NewService(do.MustInvokeAs[repo](i)), nil
 	})
 }
 
