@@ -9,18 +9,20 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/rs/zerolog"
+	"github.com/samber/do/v2"
 	"github.com/samber/lo"
 
 	"go-backend/internal/backend/product"
 	"go-backend/internal/backend/shopmap"
 	"go-backend/internal/backend/user"
+	userservice "go-backend/internal/backend/user/service"
 	"go-backend/pkg/date"
 	"go-backend/pkg/id"
 	"go-backend/pkg/myerr"
 	"go-backend/pkg/ph"
 )
 
-type repo interface {
+type Repo interface {
 	Create(ctx context.Context, shopMap shopmap.ShopMap) error
 	GetAndUpdate(
 		ctx context.Context,
@@ -39,11 +41,21 @@ type userService interface {
 type Service struct {
 	log       zerolog.Logger
 	users     userService
-	repo      repo
+	repo      Repo
 	validator *validator.Validate
 }
 
-func NewService(log zerolog.Logger, userService userService, repo repo) *Service {
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Service, error) {
+		return NewService(
+			do.MustInvoke[zerolog.Logger](i),
+			do.MustInvoke[*userservice.Service](i),
+			do.MustInvoke[Repo](i),
+		), nil
+	})
+}
+
+func NewService(log zerolog.Logger, userService userService, repo Repo) *Service {
 	s := &Service{
 		log:       log.With().Str("component", "shopmap.service").Logger(),
 		users:     userService,

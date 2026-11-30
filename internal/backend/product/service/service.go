@@ -30,7 +30,7 @@ type Service struct {
 
 func Register(i do.Injector) {
 	do.Provide(i, func(i do.Injector) (*Service, error) {
-		return NewService(do.MustInvokeAs[Repo](i)), nil
+		return NewService(do.MustInvoke[Repo](i)), nil
 	})
 }
 

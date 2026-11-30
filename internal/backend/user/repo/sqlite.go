@@ -8,10 +8,13 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/samber/do/v2"
 	"github.com/samber/lo"
 
 	"go-backend/internal/backend/user"
 	"go-backend/internal/backend/user/repo/sqlgen"
+	"go-backend/internal/backend/user/service"
+	"go-backend/pkg/bd"
 	"go-backend/pkg/id"
 	"go-backend/pkg/myerr"
 	"go-backend/pkg/mysqlite"
@@ -31,6 +34,15 @@ var ErrDuplicateLogins = errors.New("users.login holds duplicates")
 
 type Repo struct {
 	queries *sqlgen.Queries
+}
+
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (service.Repo, error) {
+		return NewRepo(
+			do.MustInvoke[context.Context](i),
+			do.MustInvoke[*bd.DB](i),
+		)
+	})
 }
 
 func NewRepo(ctx context.Context, conn sqlgen.DBTX) (*Repo, error) {

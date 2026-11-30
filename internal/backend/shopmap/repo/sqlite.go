@@ -8,11 +8,13 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
+	"github.com/samber/do/v2"
 	"github.com/samber/lo"
 
 	"go-backend/internal/backend/product"
 	"go-backend/internal/backend/shopmap"
 	"go-backend/internal/backend/shopmap/repo/sqlgen"
+	"go-backend/internal/backend/shopmap/service"
 	"go-backend/internal/backend/user"
 	"go-backend/pkg/date"
 	"go-backend/pkg/god"
@@ -24,6 +26,15 @@ import (
 type ShopMapRepo struct {
 	queries *sqlgen.Queries
 	db      *sql.DB
+}
+
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (service.Repo, error) {
+		return NewShopMapRepo(
+			do.MustInvoke[context.Context](i),
+			do.MustInvoke[*sql.DB](i),
+		)
+	})
 }
 
 func NewShopMapRepo(ctx context.Context, db *sql.DB) (*ShopMapRepo, error) {

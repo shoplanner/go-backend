@@ -29,7 +29,7 @@ type WebSocket struct {
 	list   listService
 }
 
-func RegisterWebSocket(r *gin.RouterGroup, listService listService, log zerolog.Logger) {
+func RegisterWebSocket(r *gin.RouterGroup, listService listService, log zerolog.Logger) *WebSocket {
 	log = log.With().Str("component", "product list websocket").Logger()
 	w := WebSocket{BaseHandler: rerr.NewBaseHandler(log), log: log, list: listService, config: websocket.Upgrader{
 		HandshakeTimeout:  0,
@@ -43,6 +43,8 @@ func RegisterWebSocket(r *gin.RouterGroup, listService listService, log zerolog.
 	}}
 
 	r.GET("/lists/:id/ws", w.Listen)
+
+	return &w
 }
 
 // @Summary subscribe to changes of a product list

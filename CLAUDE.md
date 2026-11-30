@@ -142,10 +142,34 @@ read at startup.
 
 ## Architecture
 
-Single Gin HTTP server, `cmd/backend/main.go`, which is the only wiring point: it opens one `database/sql` handle
-over the SQLite file, constructs every repo → service → API handler by hand, and registers them on the router.
-There is no DI container; adding a feature means adding a block to `main`. Construction order matters — `user`
-first, because the member tables of `favorite` and `list` declare foreign keys against `users`.
+Single Gin HTTP server, `cmd/backend/main.go`, which is the only wiring point. Repos, services and REST handlers
+are wired with [samber/do v2](https://github.com/samber/do), grouped per domain:
+
+- every `repo`, `service` and `api` package has a `Register(do.Injector)` that `do.Provide`s a lazy constructor
+  (`auth/provider` too, for the JWT `TokenEncoder`);
+- every domain has `internal/backend/<domain>/structure`, whose `Register` calls those of its own layers (and, for
+  `user`, provides the password hasher as `service.HashMaster`) — `main` calls one `structure.Register` per domain;
+- `main` supplies the leaf values with `do.ProvideValue` (`context.Context`, `*sql.DB`, `*bd.DB`, `zerolog.Logger`,
+  `*ecdsa.PrivateKey`, `authService.Options`, `authAPI.Public`), then builds each REST handler through a local
+  `invoke[T]` helper that `Fatal`s on error.
+
+Adding a domain means `Register`s in its layers, a `structure` package, and the `structure.Register` and
+`invoke` calls in `main`.
+
+Conventions of the wiring:
+
+- A repo provides itself **as its consumer's interface** — `do.Provide(i, func(…) (service.Repo, error))` — so
+  repo packages import their own `service` package for the `Repo` type (never the other way round).
+- Dependencies are resolved with `do.MustInvoke[T]` by exact type: `Repo`, `zerolog.Logger`, and cross-domain
+  services by their concrete type (`*userservice.Service`). Not `MustInvokeAs`: it returns the *first* registered
+  service implementing an interface in map-iteration order, and e.g. shopmap's `userService` (`GetByID`) is
+  implemented by both the user service and the user repo.
+- A handler's provider **mounts its routes** — `api.Register` provides the `*Handler` that `RegisterREST` returns
+  after registering them — so a route exists only once `main` has invoked its handler.
+- Everything is lazy: invoking a handler builds its service and repo, and a repo creates its tables when it is
+  built. Construction order still matters — `user` first, because the member tables of `favorite` and `list`
+  declare foreign keys against `users` — and it is fixed by the order of the `invoke` calls in `main`.
+- `RegisterREST`/`NewRepo`/`NewService` stay as plain constructors, so tests can build any layer without do.
 
 Each domain under `internal/backend/<domain>/` follows the same four-part layout:
 
@@ -162,12 +186,15 @@ Each domain under `internal/backend/<domain>/` follows the same four-part layout
   the read paths genuinely differ: a list state's product is loaded with its category and forms, its *replacement*
   product without forms, and the favorites write path loads products bare.
 - `service/` — business logic. Services declare the repo interface they need *locally* (consumer-side interfaces,
-  e.g. `type repo interface {...}` in `list/service/service.go`); repos never import services.
+  e.g. `type Repo interface {...}` in `list/service/service.go`); it is exported only so the repo's `Register` can
+  provide itself under that type. Repos import services for nothing else.
 - `api/` — Gin handlers, one `RegisterREST(group, service, log)` per domain.
 
-Auth is layered in `main` by registration order: `auth` and `user` routes are registered on `/api/v1` *before*
-`apiGroup.Use(jwtMiddleware.Middleware())`, so everything registered after it is authenticated. Handlers read the
-caller via `authAPI.GetUserID(ctx)`, which the middleware puts in the Gin context. Access/refresh tokens are ES256
+Auth is layered by route group, both in `auth/api/register.go`: `authAPI.Public` is `/api/v1` (main provides it
+from `swaggerAPI.Init`), `authAPI.Protected` is a `""` subgroup of it carrying `JWTMiddleware`. `auth` and `user`
+mount on `Public` (and put the middleware on their own private routes), every other domain on `Protected`. A
+subgroup rather than `Use()` because with lazy handlers the registration order is not something to rely on.
+Handlers read the caller via `authAPI.GetUserID(ctx)`, which the middleware puts in the Gin context. Access/refresh tokens are ES256
 JWTs (`auth/provider/jwt.go`) and are fully stateless: there is no token store, so `Logout` is a no-op and
 issued tokens cannot be revoked before they expire. Every token failure in the middleware, a bad refresh token and
 bad login credentials answer `401` (the role middleware answers `403`).

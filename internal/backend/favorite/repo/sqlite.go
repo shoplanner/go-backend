@@ -9,10 +9,12 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
+	"github.com/samber/do/v2"
 	"github.com/samber/lo"
 
 	"go-backend/internal/backend/favorite"
 	"go-backend/internal/backend/favorite/repo/sqlgen"
+	"go-backend/internal/backend/favorite/service"
 	"go-backend/internal/backend/product"
 	productRepo "go-backend/internal/backend/product/repo"
 	"go-backend/internal/backend/user"
@@ -32,6 +34,15 @@ const createIndexQuery = `CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_product `
 type Repo struct {
 	queries *sqlgen.Queries
 	db      *sql.DB
+}
+
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (service.Repo, error) {
+		return NewRepo(
+			do.MustInvoke[context.Context](i),
+			do.MustInvoke[*sql.DB](i),
+		)
+	})
 }
 
 func NewRepo(ctx context.Context, db *sql.DB) (*Repo, error) {

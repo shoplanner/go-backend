@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
+	"github.com/samber/do/v2"
 
 	"go-backend/internal/backend/auth/api"
 	"go-backend/internal/backend/product"
@@ -25,7 +26,18 @@ type Handler struct {
 	service *service.Service
 }
 
-func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logger) {
+// Register provides the /shopmap handler on the Protected group. Building it mounts its routes.
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Handler, error) {
+		return RegisterREST(
+			do.MustInvoke[api.Protected](i).RouterGroup,
+			do.MustInvoke[*service.Service](i),
+			do.MustInvoke[zerolog.Logger](i),
+		), nil
+	})
+}
+
+func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logger) *Handler {
 	log = log.With().Str("component", "shopmap.rest").Logger()
 
 	h := Handler{service: service, BaseHandler: rerr.NewBaseHandler(log)}
@@ -41,6 +53,8 @@ func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logg
 	idGroup.PUT("/:id", h.UpdateMap)
 	idGroup.PATCH("/:id/reorder", h.ReorderMap)
 	idGroup.PATCH("/:id/join", h.JoinMap)
+
+	return &h
 }
 
 // @Summary	Creates new shop map

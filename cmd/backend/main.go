@@ -20,27 +20,21 @@ import (
 	"github.com/samber/do/v2"
 
 	authAPI "go-backend/internal/backend/auth/api"
-	"go-backend/internal/backend/auth/provider"
 	authService "go-backend/internal/backend/auth/service"
+	authStructure "go-backend/internal/backend/auth/structure"
 	"go-backend/internal/backend/config"
 	favoritesAPI "go-backend/internal/backend/favorite/api"
-	favoritesRepo "go-backend/internal/backend/favorite/repo"
-	favoritesService "go-backend/internal/backend/favorite/service"
+	favoritesStructure "go-backend/internal/backend/favorite/structure"
 	listAPI "go-backend/internal/backend/list/api"
-	listRepo "go-backend/internal/backend/list/repo"
-	listService "go-backend/internal/backend/list/service"
+	listStructure "go-backend/internal/backend/list/structure"
 	productAPI "go-backend/internal/backend/product/api"
-	productRepo "go-backend/internal/backend/product/repo"
-	productService "go-backend/internal/backend/product/service"
+	productStructure "go-backend/internal/backend/product/structure"
 	shopMapAPI "go-backend/internal/backend/shopmap/api"
-	shopMapRepo "go-backend/internal/backend/shopmap/repo"
-	shopMapService "go-backend/internal/backend/shopmap/service"
+	shopMapStructure "go-backend/internal/backend/shopmap/structure"
 	swaggerAPI "go-backend/internal/backend/swagger/api"
 	userAPI "go-backend/internal/backend/user/api"
-	userRepo "go-backend/internal/backend/user/repo"
-	userService "go-backend/internal/backend/user/service"
+	userStructure "go-backend/internal/backend/user/structure"
 	"go-backend/pkg/bd"
-	"go-backend/pkg/hashing"
 )
 
 // @version					0.0.1
@@ -129,63 +123,32 @@ func main() {
 
 	do.ProvideValue(injector, ctx)
 	do.ProvideValue(injector, db)
+	do.ProvideValue(injector, bd.NewDB(db, parentLogger))
+	do.ProvideValue(injector, parentLogger)
+	do.ProvideValue(injector, authPrivateKey)
+	do.ProvideValue(injector, authService.Options{
+		AccessTokenExpires:  appCfg.Auth.AccessTokenLiveTime,
+		RefreshTokenExpires: appCfg.Auth.RefreshTokenLiveTime,
+	})
+	do.ProvideValue(injector, authAPI.Public{RouterGroup: swaggerAPI.Init(router)})
 
-	sqlAdapter := bd.NewDB(db, parentLogger)
+	userStructure.Register(injector)
+	authStructure.Register(injector)
+	shopMapStructure.Register(injector)
+	productStructure.Register(injector)
+	favoritesStructure.Register(injector)
+	listStructure.Register(injector)
 
-	userDB, err := userRepo.NewRepo(ctx, sqlAdapter)
-	if err != nil {
-		parentLogger.Fatal().Err(err).Msg("initializing user repo")
-	}
-	shopMapRepo, err := shopMapRepo.NewShopMapRepo(ctx, db)
-	if err != nil {
-		parentLogger.Fatal().Err(err).Msg("can't initialize shop map storage")
-	}
-
-	productRepo.Register(injector)
-
-	favoritesRepo, err := favoritesRepo.NewRepo(ctx, db)
-	if err != nil {
-		parentLogger.Fatal().Err(err).Msg("initializing favorites repo")
-	}
-	listRepo, err := listRepo.NewRepo(ctx, db)
-	if err != nil {
-		parentLogger.Fatal().Err(err).Msg("initalizing list repo")
-	}
-
-	// business logic
-	userService := userService.NewService(userDB, hashing.HashMaster{})
-	authService := authService.New(
-		parentLogger,
-		userService,
-		provider.NewJWT(authPrivateKey),
-		authService.Options{
-			AccessTokenExpires:  appCfg.Auth.AccessTokenLiveTime,
-			RefreshTokenExpires: appCfg.Auth.RefreshTokenLiveTime,
-		},
-	)
-	shopMapService := shopMapService.NewService(parentLogger, userService, shopMapRepo)
-	productService.Register(injector)
-	favoriteService := favoritesService.NewService(favoritesRepo, userService)
-	listService := listService.NewService(listRepo, parentLogger)
-
-	// API
-
-	jwtMiddleware := authAPI.NewAuthMiddleware(parentLogger, authService)
-
-	apiGroup := swaggerAPI.Init(router)
-
-	// overrides role model
-	authAPI.RegisterREST(apiGroup, authService, jwtMiddleware)
-	userAPI.RegisterREST(apiGroup, userService, jwtMiddleware)
-
-	apiGroup.Use(jwtMiddleware.Middleware())
-
-	productAPI.RegisterREST(apiGroup, do.MustInvoke[*productService.Service](injector))
-	shopMapAPI.RegisterREST(apiGroup, shopMapService, parentLogger)
-	favoritesAPI.RegisterREST(apiGroup, favoriteService, parentLogger.With().Logger())
-	listAPI.RegisterREST(apiGroup, listService, parentLogger)
-
-	listAPI.RegisterWebSocket(apiGroup, listService, parentLogger)
+	// Everything is lazy: building a handler builds its service and repo, a repo creates its tables when it is
+	// built, and a handler mounts its routes when it is built. The order below is the table creation order —
+	// user first, because favorite and list members reference users.
+	invoke[*userAPI.Handler](injector, parentLogger)
+	invoke[*authAPI.Handler](injector, parentLogger)
+	invoke[*shopMapAPI.Handler](injector, parentLogger)
+	invoke[*productAPI.ProductHandler](injector, parentLogger)
+	invoke[*favoritesAPI.Handler](injector, parentLogger)
+	invoke[*listAPI.Handler](injector, parentLogger)
+	invoke[*listAPI.WebSocket](injector, parentLogger)
 
 	go func() {
 		if err = router.RunListener(listener); err != nil && ctx.Err() == nil {
@@ -203,6 +166,15 @@ func main() {
 	}
 
 	parentLogger.Info().Msg("server stopped")
+}
+
+// invoke builds T (and, transitively, everything it depends on) and stops the process if that fails: do turns a
+// panicking MustInvoke inside a provider into the returned error, so a repo that can't create its tables
+// surfaces here with the whole invocation chain in the message.
+func invoke[T any](injector do.Injector, log zerolog.Logger) {
+	if _, err := do.Invoke[T](injector); err != nil {
+		log.Fatal().Err(err).Str("service", do.NameOf[T]()).Msg("can't initialize service")
+	}
 }
 
 var (

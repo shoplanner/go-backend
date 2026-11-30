@@ -8,8 +8,10 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"github.com/samber/do/v2"
 
 	"go-backend/internal/backend/auth"
+	"go-backend/internal/backend/auth/service"
 	"go-backend/internal/backend/user"
 	"go-backend/pkg/id"
 )
@@ -41,6 +43,14 @@ var (
 
 type JWTProvider struct {
 	privateKey *ecdsa.PrivateKey
+}
+
+// Register provides the JWT provider as the auth service's TokenEncoder, signing with the *ecdsa.PrivateKey that
+// main provides.
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (service.TokenEncoder, error) {
+		return NewJWT(do.MustInvoke[*ecdsa.PrivateKey](i)), nil
+	})
 }
 
 func NewJWT(privateKey *ecdsa.PrivateKey) *JWTProvider {

@@ -10,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
+	"github.com/samber/do/v2"
 	"github.com/samber/lo"
 
 	"go-backend/internal/backend/list"
@@ -21,7 +22,7 @@ import (
 	"go-backend/pkg/myerr"
 )
 
-type repo interface {
+type Repo interface {
 	CreateList(context.Context, list.ProductList) error
 	GetByListID(context.Context, id.ID[list.ProductList]) (list.ProductList, error)
 	GetListMetaByUserID(context.Context, id.ID[user.User]) ([]list.ProductList, error)
@@ -42,11 +43,17 @@ type repo interface {
 type Service struct {
 	channels     map[providerID]*eventProvider
 	channelsLock sync.RWMutex
-	repo         repo
+	repo         Repo
 	log          zerolog.Logger
 }
 
-func NewService(repo repo, log zerolog.Logger) *Service {
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Service, error) {
+		return NewService(do.MustInvoke[Repo](i), do.MustInvoke[zerolog.Logger](i)), nil
+	})
+}
+
+func NewService(repo Repo, log zerolog.Logger) *Service {
 	return &Service{
 		log:          log.With().Str("component", "product list service").Logger(),
 		repo:         repo,

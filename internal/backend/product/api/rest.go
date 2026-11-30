@@ -7,7 +7,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
+	"github.com/samber/do/v2"
 
+	"go-backend/internal/backend/auth/api"
 	"go-backend/internal/backend/product"
 	"go-backend/internal/backend/product/service"
 	"go-backend/pkg/id"
@@ -17,7 +19,14 @@ type ProductHandler struct {
 	service *service.Service
 }
 
-func RegisterREST(r *gin.RouterGroup, service *service.Service) {
+// Register provides the /product handler on the Protected group. Building it mounts its routes.
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*ProductHandler, error) {
+		return RegisterREST(do.MustInvoke[api.Protected](i).RouterGroup, do.MustInvoke[*service.Service](i)), nil
+	})
+}
+
+func RegisterREST(r *gin.RouterGroup, service *service.Service) *ProductHandler {
 	h := &ProductHandler{service: service}
 
 	group := r.Group("product")
@@ -26,6 +35,8 @@ func RegisterREST(r *gin.RouterGroup, service *service.Service) {
 	group.PUT("/id/:id", h.Update)
 	group.POST("", h.Create)
 	group.GET("/list/:ids", h.GetList)
+
+	return h
 }
 
 // @Summary	Creates new product

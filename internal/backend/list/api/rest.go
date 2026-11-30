@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog"
+	"github.com/samber/do/v2"
 
 	"go-backend/internal/backend/auth/api"
 	"go-backend/internal/backend/list"
@@ -32,7 +33,26 @@ type Handler struct {
 	service *service.Service
 }
 
-func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logger) {
+// Register provides the /lists handler and the list WebSocket, both on the Protected group. Building either
+// mounts its routes.
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Handler, error) {
+		return RegisterREST(
+			do.MustInvoke[api.Protected](i).RouterGroup,
+			do.MustInvoke[*service.Service](i),
+			do.MustInvoke[zerolog.Logger](i),
+		), nil
+	})
+	do.Provide(i, func(i do.Injector) (*WebSocket, error) {
+		return RegisterWebSocket(
+			do.MustInvoke[api.Protected](i).RouterGroup,
+			do.MustInvoke[*service.Service](i),
+			do.MustInvoke[zerolog.Logger](i),
+		), nil
+	})
+}
+
+func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logger) *Handler {
 	group := r.Group("/lists")
 	log = log.With().Str("component", "product list handler").Logger()
 
@@ -52,6 +72,8 @@ func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logg
 	group.PUT("/:id", h.Update)
 	group.PATCH("/:id/reorder", h.ReorderState)
 	group.PATCH("/:id/products/:product_id", h.UpdateProductState)
+
+	return h
 }
 
 // @Summary creates new product list

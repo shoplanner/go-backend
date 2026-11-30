@@ -7,9 +7,11 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
+	"github.com/samber/do/v2"
 
 	"go-backend/internal/backend/auth"
 	"go-backend/internal/backend/user"
+	userservice "go-backend/internal/backend/user/service"
 	"go-backend/pkg/id"
 	"go-backend/pkg/myerr"
 )
@@ -19,7 +21,7 @@ type userService interface {
 	GetByID(context.Context, id.ID[user.User]) (user.User, error)
 }
 
-type tokenEncoder interface {
+type TokenEncoder interface {
 	EncodeAccessToken(context.Context, auth.AccessTokenOptions) (auth.EncodedAccessToken, error)
 	EncodeRefreshToken(context.Context, auth.RefreshTokenOptions) (auth.EncodedRefreshToken, error)
 	DecodeAccessToken(context.Context, auth.EncodedAccessToken) (auth.AccessTokenOptions, error)
@@ -30,7 +32,7 @@ type Service struct {
 	users   userService
 	lock    sync.RWMutex
 	options Options
-	encoder tokenEncoder
+	encoder TokenEncoder
 	log     zerolog.Logger
 }
 
@@ -39,10 +41,21 @@ type Options struct {
 	RefreshTokenExpires time.Duration
 }
 
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Service, error) {
+		return New(
+			do.MustInvoke[zerolog.Logger](i),
+			do.MustInvoke[*userservice.Service](i),
+			do.MustInvoke[TokenEncoder](i),
+			do.MustInvoke[Options](i),
+		), nil
+	})
+}
+
 func New(
 	log zerolog.Logger,
 	users userService,
-	encoder tokenEncoder,
+	encoder TokenEncoder,
 	options Options,
 ) *Service {
 	return &Service{

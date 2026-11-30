@@ -7,18 +7,19 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/rs/zerolog/log"
+	"github.com/samber/do/v2"
 
 	"go-backend/internal/backend/user"
 	"go-backend/pkg/id"
 	"go-backend/pkg/myerr"
 )
 
-type hashMaster interface {
+type HashMaster interface {
 	HashPassword(string) (string, error)
 	Compare(string, string) bool
 }
 
-type repo interface {
+type Repo interface {
 	GetByLogin(context.Context, user.Login) (user.User, error)
 	Create(context.Context, user.User) error
 	GetAll(context.Context) ([]user.User, error)
@@ -27,13 +28,19 @@ type repo interface {
 
 type Service struct {
 	lock        sync.RWMutex
-	hash        hashMaster
+	hash        HashMaster
 	subscribers []user.Subscriber
-	userRepo    repo
+	userRepo    Repo
 	validator   *validator.Validate
 }
 
-func NewService(userRepo repo, hash hashMaster) *Service {
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Service, error) {
+		return NewService(do.MustInvoke[Repo](i), do.MustInvoke[HashMaster](i)), nil
+	})
+}
+
+func NewService(userRepo Repo, hash HashMaster) *Service {
 	return &Service{
 		lock:        sync.RWMutex{},
 		hash:        hash,

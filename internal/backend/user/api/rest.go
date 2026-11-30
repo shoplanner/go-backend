@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/zerolog/log"
+	"github.com/samber/do/v2"
 
 	"go-backend/internal/backend/auth/api"
 	"go-backend/internal/backend/user"
@@ -17,13 +18,27 @@ type Handler struct {
 	service *service.Service
 }
 
-func RegisterREST(r *gin.RouterGroup, userService *service.Service, middleware *api.JWTMiddleware) {
+// Register provides the /user handler on the Public group: registration is open, listing users checks the token
+// itself. Building the handler mounts its routes.
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Handler, error) {
+		return RegisterREST(
+			do.MustInvoke[api.Public](i).RouterGroup,
+			do.MustInvoke[*service.Service](i),
+			do.MustInvoke[*api.JWTMiddleware](i),
+		), nil
+	})
+}
+
+func RegisterREST(r *gin.RouterGroup, userService *service.Service, middleware *api.JWTMiddleware) *Handler {
 	group := r.Group("/user")
 
 	h := &Handler{service: userService}
 
 	group.GET("", middleware.Middleware(), api.NewRoleMiddleware(user.RoleAdmin), h.GetAll)
 	group.POST("/register", h.Register)
+
+	return h
 }
 
 // @Summary	creates new user

@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/rs/zerolog"
+	"github.com/samber/do/v2"
 
 	"go-backend/internal/backend/auth/api"
 	"go-backend/internal/backend/favorite"
@@ -26,7 +27,18 @@ type Handler struct {
 	log     zerolog.Logger
 }
 
-func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logger) {
+// Register provides the /favorite handler on the Protected group. Building it mounts its routes.
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Handler, error) {
+		return RegisterREST(
+			do.MustInvoke[api.Protected](i).RouterGroup,
+			do.MustInvoke[*service.Service](i),
+			do.MustInvoke[zerolog.Logger](i),
+		), nil
+	})
+}
+
+func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logger) *Handler {
 	group := r.Group("/favorite")
 
 	log = log.With().Str("component", "favorites rest handler").Logger()
@@ -40,6 +52,8 @@ func RegisterREST(r *gin.RouterGroup, service *service.Service, log zerolog.Logg
 	group.GET("/user", h.GetUserLists)
 	group.DELETE("/id/:id/product", h.DeleteProductList)
 	group.POST("/id/:id/product", h.AppendProductList)
+
+	return &h
 }
 
 // @Summary	get list of favorite products by id

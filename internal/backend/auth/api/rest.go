@@ -28,7 +28,7 @@ type Handler struct {
 	service *service.Service
 }
 
-func RegisterREST(r *gin.RouterGroup, authService *service.Service, middle *JWTMiddleware) {
+func RegisterREST(r *gin.RouterGroup, authService *service.Service, middle *JWTMiddleware) *Handler {
 	group := r.Group("/auth")
 
 	h := &Handler{service: authService}
@@ -36,6 +36,8 @@ func RegisterREST(r *gin.RouterGroup, authService *service.Service, middle *JWTM
 	group.POST("/login", h.Login)
 	group.POST("/logout", middle.Middleware(), h.Logout)
 	group.POST("/refresh", h.RefreshToken)
+
+	return h
 }
 
 // @Summary	login with existing user

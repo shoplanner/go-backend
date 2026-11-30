@@ -6,16 +6,18 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/do/v2"
 	"github.com/samber/mo"
 
 	"go-backend/internal/backend/favorite"
 	"go-backend/internal/backend/product"
 	"go-backend/internal/backend/user"
+	userservice "go-backend/internal/backend/user/service"
 	"go-backend/pkg/date"
 	"go-backend/pkg/id"
 )
 
-type favoritesRepo interface {
+type Repo interface {
 	CreateList(context.Context, favorite.List) error
 	GetByID(context.Context, id.ID[favorite.List]) (favorite.List, error)
 	GetByUserID(context.Context, id.ID[user.User]) ([]favorite.List, error)
@@ -31,10 +33,16 @@ type users interface {
 
 // Service is the service
 type Service struct {
-	repo favoritesRepo
+	repo Repo
 }
 
-func NewService(repo favoritesRepo, users users) *Service {
+func Register(i do.Injector) {
+	do.Provide(i, func(i do.Injector) (*Service, error) {
+		return NewService(do.MustInvoke[Repo](i), do.MustInvoke[*userservice.Service](i)), nil
+	})
+}
+
+func NewService(repo Repo, users users) *Service {
 	s := &Service{repo: repo}
 	users.RegisterSubscriber(s)
 	return s
